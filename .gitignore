@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Data — raw and processed data are not committed
+data/raw/
+data/processed/
+
+# Model checkpoints — too large for git; use git-lfs or release assets
+checkpoints/
+
+# Results and logs
+results/
+wandb/
+
+# HuggingFace cache
+.cache/
+
+# Secrets and credentials
+.env
+*.key
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+# notebooks/.ipynb_checkpoints only — track the notebooks themselves
+notebooks/.ipynb_checkpoints/

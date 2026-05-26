@@ -1,0 +1,15 @@
+lang_pair: en-de
+domain: general
+model_name: xlm-roberta-base
+learning_rate: 2.0e-5
+batch_size: 32
+num_epochs: 5
+warmup_ratio: 0.1
+weight_decay: 0.01
+max_seq_length: 256
+output_dir: checkpoints/ende_general
+logging_dir: results/ende_general
+wandb_project: tqe-ende-general
+# Set to false to skip W&B logging
+use_wandb: true
+seed: 42

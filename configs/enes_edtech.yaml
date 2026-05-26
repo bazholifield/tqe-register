@@ -1,0 +1,21 @@
+lang_pair: en-es
+domain: edtech
+model_name: xlm-roberta-base
+learning_rate: 1.0e-5
+batch_size: 16
+num_epochs: 10
+warmup_ratio: 0.1
+weight_decay: 0.01
+max_seq_length: 256
+output_dir: checkpoints/enes_edtech
+logging_dir: results/enes_edtech
+wandb_project: tqe-enes-edtech
+use_wandb: true
+seed: 42
+
+# Fine-tuning from EN-DE checkpoint enables cross-lingual transfer experiment.
+pretrained_checkpoint: checkpoints/ende_general/best_model
+
+# Pseudo-label source. Replace with hand-annotated scores when available.
+# comethkiwi | human
+label_source: cometikiwi
