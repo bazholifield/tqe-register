@@ -39,6 +39,7 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+.claude/
 *.swp
 *.swo
 # notebooks/.ipynb_checkpoints only — track the notebooks themselves
