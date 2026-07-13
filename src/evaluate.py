@@ -68,7 +68,9 @@ def _batch_predict(
 
         with torch.no_grad():
             outputs = model(**encoded)
-        preds = outputs["logits"].squeeze(-1).cpu().numpy()
+        # logits are already shape (batch,) — an extra squeeze would collapse a
+        # final single-example batch to 0-d and break np.concatenate.
+        preds = outputs["logits"].cpu().numpy()
         all_preds.append(preds)
 
     return np.concatenate(all_preds)

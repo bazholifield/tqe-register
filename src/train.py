@@ -21,6 +21,7 @@ import numpy as np
 import yaml
 from scipy.stats import pearsonr, spearmanr
 from transformers import (
+    AutoTokenizer,
     TrainingArguments,
     Trainer,
     EarlyStoppingCallback,
@@ -91,10 +92,12 @@ def train(cfg: dict) -> None:
 
     report_to = "wandb" if use_wandb else "none"
 
-    # Data
+    # Data — tokenizer is also saved alongside the best checkpoint below.
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
     dataset = load_data(
         lang_pair=lang_pair,
         domain=domain,
+        tokenizer_name=model_name,
         max_length=cfg.get("max_seq_length", 256),
         seed=cfg.get("seed", 42),
     )

@@ -69,7 +69,7 @@ results/        eval outputs, W&B logs
 pip install -r requirements.txt
 ```
 
-Python 3.11+. Training runs on a single GPU; the model is XLM-RoBERTa base so
+Python 3.10+. Training runs on a single GPU; the model is XLM-RoBERTa base so
 it fits comfortably on a 16GB card with batch size 32.
 
 ## Usage

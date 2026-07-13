@@ -17,5 +17,5 @@ seed: 42
 pretrained_checkpoint: checkpoints/ende_general/best_model
 
 # Pseudo-label source. Replace with hand-annotated scores when available.
-# comethkiwi | human
-label_source: cometikiwi
+# cometkiwi | human
+label_source: cometkiwi
