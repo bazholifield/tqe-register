@@ -1,13 +1,13 @@
-torch==2.3.1
-transformers==4.41.2
-accelerate==0.31.0
-datasets==2.19.2
-evaluate==0.4.2
-scipy==1.13.1
-pandas==2.2.2
-numpy==1.26.4
-wandb==0.17.1
-pyyaml==6.0.1
-scikit-learn==1.5.0
-sentencepiece==0.2.0
-protobuf==4.25.3
+# Pinned where versions change behaviour (transformers 5 changed how missing tokenizers load);
+# minimums elsewhere so Colab can keep its own torch/numpy/pandas.
+torch>=2.3                 # local: CPU build (pip install torch --index-url https://download.pytorch.org/whl/cpu)
+transformers==5.20.2
+accelerate==1.15.0
+datasets==5.1.0
+sentencepiece>=0.2
+protobuf>=4.25
+scipy>=1.13
+pandas>=2.2
+numpy>=1.26
+pyyaml>=6.0
+wandb>=0.17                # optional: only when use_wandb is true

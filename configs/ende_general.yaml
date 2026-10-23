@@ -7,9 +7,14 @@ num_epochs: 5
 warmup_ratio: 0.1
 weight_decay: 0.01
 max_seq_length: 256
+# Labels: raw DA scores (0–100, scaled to 0–1). See ende_general_z.yaml for the z-score version.
+label: raw
+# Keep every translation of a source sentence in one split. WMT21 EN-DE has ~1,000 sources with
+# ~13 translations each; a row-level split (the first run) put every test source in training too.
+split_by: source
 output_dir: checkpoints/ende_general
 logging_dir: results/ende_general
 wandb_project: tqe-ende-general
 # Set to false to skip W&B logging
-use_wandb: true
+use_wandb: false
 seed: 42

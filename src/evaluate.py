@@ -27,12 +27,11 @@ import numpy as np
 import pandas as pd
 import torch
 from scipy.stats import pearsonr, spearmanr
-from transformers import AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 from data import load_data
-from model import TQEModel
+from model import TQEModel, load_meta, load_tokenizer
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -89,10 +88,15 @@ def evaluate_standard(
     max_length: int,
     batch_size: int,
     device: torch.device,
+    label: str = "raw",
+    split_by: str = "row",
+    seed: int = 42,
 ) -> dict:
-    """Run standard QE evaluation metrics on a dataset split."""
-    logger.info("Loading dataset: %s / %s [%s]", lang_pair, domain, split)
-    dataset_dict = load_data(lang_pair=lang_pair, domain=domain, max_length=max_length)
+    """Run standard QE evaluation metrics on a dataset split. label/split_by/seed must match the
+    checkpoint's training run (main() reads them from its tqe_meta.json) or the split differs."""
+    logger.info("Loading dataset: %s / %s [%s] (label=%s, split_by=%s)", lang_pair, domain, split, label, split_by)
+    dataset_dict = load_data(lang_pair=lang_pair, domain=domain, max_length=max_length,
+                             label=label, split_by=split_by, seed=seed)
     split_data = dataset_dict[split]
 
     srcs = list(split_data["src"])
@@ -109,6 +113,8 @@ def evaluate_standard(
         "split": split,
         "lang_pair": lang_pair,
         "domain": domain,
+        "label": label,
+        "split_by": split_by,
         "n": len(labels),
         "pearson_r": float(pearson_r),
         "spearman_rho": float(spearman_rho),
@@ -201,11 +207,8 @@ def main():
     logger.info("Using device: %s", device)
 
     model = TQEModel.from_pretrained(args.checkpoint).to(device)
-    try:
-        tokenizer = AutoTokenizer.from_pretrained(args.checkpoint)
-    except OSError:
-        # Tokenizer not saved with checkpoint — fall back to base model
-        tokenizer = AutoTokenizer.from_pretrained("xlm-roberta-base")
+    tokenizer = load_tokenizer(args.checkpoint)
+    meta = load_meta(args.checkpoint)
 
     # Standard evaluation
     std_results = evaluate_standard(
@@ -216,6 +219,9 @@ def main():
         max_length=args.max_length,
         batch_size=args.batch_size,
         device=device,
+        label=meta.get("label", "raw"),
+        split_by=meta.get("split_by", "row"),
+        seed=meta.get("seed", 42),
     )
     print("\n=== Standard Evaluation ===")
     for k, v in std_results.items():

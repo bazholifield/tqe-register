@@ -18,16 +18,22 @@ representations.
 import argparse
 import logging
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import torch
-from transformers import AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).parent))
-from model import TQEModel
+from model import TQEModel, load_tokenizer
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+
+@lru_cache(maxsize=2)
+def _load(checkpoint: str, device: torch.device):
+    """Load once per checkpoint, so scoring many pairs from Python doesn't reload 1.1 GB each time."""
+    return TQEModel.from_pretrained(checkpoint).to(device).eval(), load_tokenizer(checkpoint)
 
 
 def predict(
@@ -47,9 +53,7 @@ def predict(
     if device is None:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    model = TQEModel.from_pretrained(checkpoint).to(device)
-    tokenizer = AutoTokenizer.from_pretrained(checkpoint)
-    model.eval()
+    model, tokenizer = _load(checkpoint, device)
 
     encoded = tokenizer(
         src,

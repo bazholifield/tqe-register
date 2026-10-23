@@ -31,7 +31,7 @@ SPLITS = {"train": 0.8, "validation": 0.1, "test": 0.1}
 # Raw data loaders
 # ---------------------------------------------------------------------------
 
-def _load_ende_general(local_tsv: Optional[str] = None) -> pd.DataFrame:
+def _load_ende_general(local_tsv: Optional[str] = None, label: str = "raw") -> pd.DataFrame:
     """
     Load WMT21 QE Task 1 sentence-level DA scores for EN-DE.
 
@@ -59,9 +59,10 @@ def _load_ende_general(local_tsv: Optional[str] = None) -> pd.DataFrame:
         df = pd.DataFrame({
             "src": raw["src"],
             "mt": raw["mt"],
-            # 'raw' column is the 0–100 direct assessment score.
-            # 'score' is z-score normalized — not suitable for regression to [0,1].
-            "score": raw["raw"],
+            # 'raw' is the 0–100 direct assessment score (normalised to [0, 1] in preprocess).
+            # 'score' is the z-score: each annotator's scores standardised, which removes
+            # harsh-vs-lenient rater bias. WMT's QE shared tasks evaluate against z-scores.
+            "score": raw["raw"] if label == "raw" else raw["score"],
             "lp": raw["lp"],
             "year": raw["year"],
         })
@@ -132,7 +133,7 @@ def _validate_tsv_columns(df: pd.DataFrame) -> None:
 # Preprocessing and tokenization
 # ---------------------------------------------------------------------------
 
-def _normalize_scores(scores: pd.Series) -> pd.Series:
+def _normalize_scores(scores: pd.Series, label: str = "raw") -> pd.Series:
     """
     Normalize DA scores to [0, 1].
 
@@ -143,12 +144,25 @@ def _normalize_scores(scores: pd.Series) -> pd.Series:
     in the same training run, verify that normalization is consistent. A mismatch
     here will silently hurt Pearson/Spearman without obvious error signals.
     """
+    if label == "z":  # already centred and scaled; dividing by 100 would squash it
+        return scores
     if scores.max() > 1.0:
         return scores / 100.0
     return scores
 
 
-def _split_dataframe(df: pd.DataFrame, seed: int = 42) -> dict[str, pd.DataFrame]:
+def _split_dataframe(df: pd.DataFrame, seed: int = 42, split_by: str = "row") -> dict[str, pd.DataFrame]:
+    """80/10/10 split. split_by="source" keeps every translation of a source sentence in the same
+    split. WMT21 EN-DE has only ~1,000 source sentences, each translated by ~13 MT systems, so a
+    row-level split puts every test sentence's source in training too, and the model can score
+    "how hard is this sentence" instead of "how good is this translation"."""
+    if split_by == "source":
+        sources = pd.Series(df["src"].unique()).sample(frac=1, random_state=seed).tolist()
+        n = len(sources)
+        cut1, cut2 = int(n * SPLITS["train"]), int(n * SPLITS["train"]) + int(n * SPLITS["validation"])
+        groups = {"train": set(sources[:cut1]), "validation": set(sources[cut1:cut2]), "test": set(sources[cut2:])}
+        return {name: df[df["src"].isin(g)].sample(frac=1, random_state=seed).reset_index(drop=True)
+                for name, g in groups.items()}
     df = df.sample(frac=1, random_state=seed).reset_index(drop=True)
     n = len(df)
     train_end = int(n * SPLITS["train"])
@@ -166,6 +180,7 @@ def preprocess(
     max_length: int,
     lang_pair: str,
     domain: str,
+    label: str = "raw",
 ) -> Dataset:
     """
     Tokenize (src, mt) pairs and attach metadata.
@@ -182,7 +197,7 @@ def preprocess(
             per-token provenance. Option (b) is cleaner for the word-level head.
     """
     df = df.copy()
-    df["score"] = _normalize_scores(df["score"])
+    df["score"] = _normalize_scores(df["score"], label)
     df["lang_pair"] = lang_pair
     df["domain"] = domain
 
@@ -191,9 +206,8 @@ def preprocess(
             batch["src"],
             batch["mt"],
             max_length=max_length,
-            padding="max_length",
-            truncation=True,
-            return_tensors=None,  # return lists; Trainer handles tensor conversion
+            truncation=True,  # no padding here: the Trainer's collator pads each batch to its
+            return_tensors=None,  # longest pair, which is several times faster than padding to 256
         )
         encoded["label"] = batch["score"]
         encoded["lang_pair"] = batch["lang_pair"]
@@ -219,15 +233,20 @@ def load_data(
     max_length: int = DEFAULT_MAX_LENGTH,
     local_tsv: Optional[str] = None,
     seed: int = 42,
+    label: str = "raw",
+    split_by: str = "row",
 ) -> DatasetDict:
     """
     Main entry point. Returns a DatasetDict with train/validation/test splits.
 
     Each example contains:
       input_ids, attention_mask, labels (float), lang_pair (str), domain (str)
+
+    label:    "raw" (DA 0–100 → [0, 1]) or "z" (z-scores, EN-DE only)
+    split_by: "row" (the original split) or "source" (no source sentence in two splits)
     """
     if lang_pair == "en-de" and domain == "general":
-        df = _load_ende_general(local_tsv=local_tsv)
+        df = _load_ende_general(local_tsv=local_tsv, label=label)
     elif lang_pair == "en-es" and domain == "edtech":
         df = _load_enes_edtech()
     else:
@@ -237,10 +256,10 @@ def load_data(
         )
 
     tokenizer = AutoTokenizer.from_pretrained(tokenizer_name)
-    splits = _split_dataframe(df, seed=seed)
+    splits = _split_dataframe(df, seed=seed, split_by=split_by)
 
     dataset_dict = DatasetDict({
-        split_name: preprocess(split_df, tokenizer, max_length, lang_pair, domain)
+        split_name: preprocess(split_df, tokenizer, max_length, lang_pair, domain, label)
         for split_name, split_df in splits.items()
     })
 
@@ -265,6 +284,8 @@ if __name__ == "__main__":
     parser.add_argument("--local_tsv", default=None, help="Fallback TSV for EN-DE data")
     parser.add_argument("--max_length", type=int, default=DEFAULT_MAX_LENGTH)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--label", default="raw", choices=["raw", "z"])
+    parser.add_argument("--split_by", default="row", choices=["row", "source"])
     parser.add_argument(
         "--output_dir", default=None,
         help="If set, save processed DatasetDict to disk at this path"
@@ -277,6 +298,8 @@ if __name__ == "__main__":
         max_length=args.max_length,
         local_tsv=args.local_tsv,
         seed=args.seed,
+        label=args.label,
+        split_by=args.split_by,
     )
     print(dataset)
 

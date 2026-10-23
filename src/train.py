@@ -10,6 +10,7 @@ W&B logging is optional; set use_wandb: false in config to skip.
 """
 
 import argparse
+import json
 import logging
 import os
 import sys
@@ -22,13 +23,14 @@ import yaml
 from scipy.stats import pearsonr, spearmanr
 from transformers import (
     AutoTokenizer,
+    DataCollatorWithPadding,
     TrainingArguments,
     Trainer,
     EarlyStoppingCallback,
 )
 
 from data import load_data
-from model import TQEModel
+from model import META_FILE, TQEModel, load_tokenizer
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -100,6 +102,8 @@ def train(cfg: dict) -> None:
         tokenizer_name=model_name,
         max_length=cfg.get("max_seq_length", 256),
         seed=cfg.get("seed", 42),
+        label=cfg.get("label", "raw"),
+        split_by=cfg.get("split_by", "row"),
     )
 
     # Model — support warm-starting from a previous checkpoint (e.g. EN-DE → EN-ES transfer).
@@ -124,14 +128,14 @@ def train(cfg: dict) -> None:
         per_device_train_batch_size=cfg["batch_size"],
         per_device_eval_batch_size=cfg["batch_size"],
         learning_rate=cfg["learning_rate"],
-        warmup_ratio=cfg.get("warmup_ratio", 0.1),
+        # A float below 1 is a fraction of all steps (transformers 5 folded warmup_ratio into this).
+        warmup_steps=cfg.get("warmup_ratio", 0.1),
         weight_decay=cfg.get("weight_decay", 0.01),
         eval_strategy="epoch",
         save_strategy="epoch",
         load_best_model_at_end=True,
         metric_for_best_model="pearson_r",
         greater_is_better=True,
-        logging_dir=cfg.get("logging_dir", os.path.join(output_dir, "logs")),
         report_to=report_to,
         seed=cfg.get("seed", 42),
         # fp16 speeds up training on CUDA; disable on CPU or MPS.
@@ -145,6 +149,7 @@ def train(cfg: dict) -> None:
         train_dataset=dataset["train"],
         eval_dataset=dataset["validation"],
         compute_metrics=compute_metrics,
+        data_collator=DataCollatorWithPadding(tokenizer),  # pads each batch to its longest pair
         callbacks=[EarlyStoppingCallback(early_stopping_patience=3)],
     )
 
@@ -155,9 +160,14 @@ def train(cfg: dict) -> None:
     best_dir = os.path.join(output_dir, "best_model")
     trainer.save_model(best_dir)
     tokenizer.save_pretrained(best_dir)
+    meta = {k: cfg.get(k, d) for k, d in (("lang_pair", None), ("domain", None), ("label", "raw"),
+                                           ("split_by", "row"), ("seed", 42), ("max_seq_length", 256))}
+    Path(best_dir, META_FILE).write_text(json.dumps(meta, indent=2))
     logger.info("Best model saved to %s", best_dir)
+    _check_reload(trainer, best_dir, dataset["test"], cfg.get("max_seq_length", 256))
 
-    # Final evaluation on test set.
+    # Final evaluation on test set (early stopping only watches validation; it would warn here).
+    trainer.remove_callback(EarlyStoppingCallback)
     test_results = trainer.evaluate(eval_dataset=dataset["test"], metric_key_prefix="test")
     logger.info("Test set results: %s", test_results)
 
@@ -166,6 +176,23 @@ def train(cfg: dict) -> None:
     with open(results_path, "w") as f:
         yaml.dump(test_results, f)
     logger.info("Test results written to %s", results_path)
+
+
+def _check_reload(trainer: Trainer, best_dir: str, test_set, max_length: int) -> None:
+    """Reload the saved model and tokenizer the way evaluate.py does and make sure they predict what
+    the in-memory model predicts. A silent save/load problem otherwise only shows up later as a
+    model that seems to have learned nothing."""
+    from evaluate import _batch_predict  # src/evaluate.py
+
+    sample = test_set.select(range(min(64, len(test_set))))
+    expected = trainer.predict(sample).predictions.reshape(-1)
+    model = TQEModel.from_pretrained(best_dir).to(trainer.args.device)
+    got = _batch_predict(model, load_tokenizer(best_dir), list(sample["src"]), list(sample["mt"]),
+                         max_length, 32, trainer.args.device)
+    gap = float(np.max(np.abs(expected - got)))
+    if gap > 0.02:  # fp16 vs fp32 inference differ slightly; a broken reload differs a lot
+        raise RuntimeError(f"Reloaded model disagrees with the trained one (max difference {gap:.3f})")
+    logger.info("Reload check passed (max difference %.4f on %d test pairs)", gap, len(sample))
 
 
 def _cuda_available() -> bool:

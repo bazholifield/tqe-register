@@ -1,0 +1,21 @@
+lang_pair: en-de
+domain: general
+model_name: xlm-roberta-base
+learning_rate: 2.0e-5
+batch_size: 32
+num_epochs: 5
+warmup_ratio: 0.1
+weight_decay: 0.01
+max_seq_length: 256
+# Labels: z-scores (each annotator's scores standardised; what WMT's QE tasks evaluate against).
+# Same as ende_general.yaml otherwise, so the two runs compare raw vs z labels directly.
+label: z
+# Keep every translation of a source sentence in one split. WMT21 EN-DE has ~1,000 sources with
+# ~13 translations each; a row-level split (the first run) put every test source in training too.
+split_by: source
+output_dir: checkpoints/ende_general_z
+logging_dir: results/ende_general_z
+wandb_project: tqe-ende-general-z
+# Set to false to skip W&B logging
+use_wandb: false
+seed: 42

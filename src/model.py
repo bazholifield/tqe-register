@@ -9,9 +9,14 @@ normalized DA scores in [0, 1], so predictions will naturally land in that range
 for in-distribution inputs but are not mathematically bounded.
 """
 
+import json
+from pathlib import Path
+
 import torch
 import torch.nn as nn
-from transformers import XLMRobertaModel, XLMRobertaConfig, PreTrainedModel
+from transformers import AutoTokenizer, XLMRobertaModel, XLMRobertaConfig, PreTrainedModel
+
+META_FILE = "tqe_meta.json"  # written next to best_model by train.py: how its data was built
 
 
 class TQEModel(PreTrainedModel):
@@ -83,3 +88,26 @@ class TQEModel(PreTrainedModel):
                 f"Backbone weight mismatch — missing: {missing}, unexpected: {unexpected}"
             )
         return model
+
+
+def load_tokenizer(checkpoint: str, fallback: str = "xlm-roberta-base"):
+    """The checkpoint's own tokenizer when it saved one, otherwise the base model's.
+
+    Check for the files rather than catching an error: transformers 5 no longer raises when a folder
+    has no tokenizer files. It quietly builds an empty tokenizer that turns every word into <unk>,
+    which is what made the first EN-DE model score Pearson 0.0017 in evaluate.py instead of 0.236.
+    """
+    has_files = any((Path(checkpoint) / f).exists() for f in ("tokenizer.json", "sentencepiece.bpe.model"))
+    tokenizer = AutoTokenizer.from_pretrained(checkpoint if has_files else fallback)
+    if len(tokenizer) < 1000:
+        raise RuntimeError(f"Tokenizer from {checkpoint if has_files else fallback} has only {len(tokenizer)} "
+                           "entries; it would turn every word into <unk>.")
+    return tokenizer
+
+
+def load_meta(checkpoint: str) -> dict:
+    """How the checkpoint's training data was built (label, split_by, lang_pair, domain), so
+    evaluation rebuilds the same test split. Checkpoints from before tqe_meta.json used raw
+    labels and a row-level split."""
+    path = Path(checkpoint) / META_FILE
+    return json.loads(path.read_text()) if path.exists() else {"label": "raw", "split_by": "row"}

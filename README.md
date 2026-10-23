@@ -70,7 +70,15 @@ pip install -r requirements.txt
 ```
 
 Python 3.10+. Training runs on a single GPU; the model is XLM-RoBERTa base so
-it fits comfortably on a 16GB card with batch size 32.
+it fits comfortably on a 16GB card with batch size 32. On a machine without a GPU, install the CPU
+build of PyTorch first (`pip install torch --index-url https://download.pytorch.org/whl/cpu`);
+evaluation and inference run fine on CPU.
+
+Two config keys decide how the data is built, and are saved with the model (`tqe_meta.json`) so
+`evaluate.py` rebuilds the same test split:
+
+- `label`: `raw` (DA scores 0–100, scaled to 0–1) or `z` (z-scores, each annotator standardised)
+- `split_by`: `source` (every translation of a source sentence in one split) or `row` (the original split)
 
 ## Usage
 
@@ -121,16 +129,18 @@ pseudo-labeling is next). See the TODOs in `src/data.py` for the exact pipeline 
 
 ## Current status
 
-- [x] Project skeleton, configs, data pipeline
-- [x] XLM-RoBERTa regression model
-- [x] HuggingFace Trainer loop with Pearson/Spearman/MAE metrics
-- [x] Contrastive register evaluation protocol (`evaluate.py --contrastive_set`)
-- [ ] NLLB MT generation for Tatoeba EN-ES sentences
-- [ ] CometKiwi pseudo-labeling for EN-ES
-- [ ] EN-DE training run and baseline numbers
-- [ ] EN-DE → EN-ES transfer experiment
-- [ ] Hand-annotated contrastive register set (~200–500 pairs)
-- [ ] Word-level OK/BAD head
+EN-DE baseline (WMT21 DA, October 2026), tested on 1,358 pairs whose source sentences never
+appear in training:
+
+| Labels | Test Pearson r | Test Spearman ρ |
+|---|---|---|
+| Raw DA scores (0–100) | 0.204 | 0.215 |
+| **z-scores** | **0.317** | **0.231** |
+
+z-scores (each annotator's scores standardised) are clearly the better training target. The first
+run (May 2026) used a row-level split that put every test sentence's source in training too and
+scored 0.236 / 0.189, so the leak inflated less than feared. The plan from here is in
+[ROADMAP.md](ROADMAP.md).
 
 ## W&B logging
 
