@@ -66,7 +66,14 @@ scored on them fairly later; `tatoeba-pool` sentences were. Prefer held-out sour
 
 ## Status (October 2026)
 
-First batch: 48 candidates drafted by Claude, **all unreviewed**: 12 calque, 6 false friend
-(control), 3 article, 3 subject, 5 preposition, 4 tense/aspect, 5 word order, 6 register, 4 literal.
-Only 10 are `unnatural`; the next batches should focus on register, literal and collocation items.
-The target is 150–300 accepted triples (ROADMAP Milestone 2).
+First batch: 48 candidates drafted by Claude and reviewed by the author: **47 accepted, 1 rejected**
+(R029: the ✗ version read as acceptable British English, so the pair had no contrast). Five were
+revised in review (R004, R008, R035, R036, R048). Accepted by category: calque 11, literal 5, false_friend 6, article 3, subject 3, preposition 4, tense_aspect 4, word_order 5, register 6.
+Only 11 are `unnatural`; the next batches should focus on register, literal and collocation
+items. The target is 150–300 accepted triples (ROADMAP Milestone 2).
+
+Lessons from the first review, worth keeping in mind for later batches:
+- The judge's dialect matters: an American judge may accept British usage as natural, and vice versa.
+- Pragmatics can outrank literal accuracy (R048: "I will" keeps the commitment of *lo haré*).
+- Subtle pairs where both versions are acceptable but one is clearly better (R047) are the most
+  valuable kind, not noise.
