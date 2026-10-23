@@ -37,11 +37,11 @@ and NLLB/CometKiwi carry non-commercial terms. Training data is never redistribu
 
 ## Milestone 2: the register test set (ES→EN)
 
-- [ ] `ANNOTATION.md`: what counts as a naturalness/register error vs a meaning (adequacy) error, with categories and examples:
+- [x] `ANNOTATION.md`: what counts as a naturalness/register error vs a meaning (adequacy) error, with categories and examples:
   calques (*make a question*), false friends (*actually* for *actualmente*), article overuse (*the life is hard*),
   dropped or extra subjects (*is raining*), prepositions (*depend of*, *married with*), tense and aspect
   (*since two years*), word order, and register (*usted* rendered as stiff, formal English)
-- [ ] 150–300 triples (Spanish source, natural English, correct-but-unnatural English). Claude drafts candidates from Tatoeba; you write, fix and judge every one
+- [ ] 150–300 triples (Spanish source, natural English, correct-but-unnatural English). Claude drafts candidates from Tatoeba; you write, fix and judge every one (first 48 drafted in `data/register/candidates.tsv`, unreviewed)
 - [ ] Optional: a second annotator on 50 triples, and agreement (Cohen's kappa)
 
 **Exit criteria**
