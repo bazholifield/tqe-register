@@ -1,84 +1,58 @@
 # Roadmap
 
-**The question:** do translation quality-estimation (QE) models notice when a translation is
-correct but unnatural (a calque, the wrong register, textbook word order)? Standard QE
-benchmarks score meaning; a language learner needs to know whether a fluent speaker would say
-it that way. This project builds the test for that, measures how existing approaches do, and
-tries to teach a model the difference.
+**Goal:** find out whether translation quality-estimation (QE) models notice when a translation is correct but unnatural (a calque, the wrong register, word-for-word phrasing), build the test that measures it, and try to teach a model the difference.
 
-Each milestone ends with exit criteria. The register test set (Milestone 2) is the centrepiece.
-The direction is **Spanish → English**: I judge whether the English sounds natural, and the
-errors are the ones Spanish speakers' English (and Spanish→English MT) actually makes. The repo
-goes public at the end of Milestone 3, once there's a result worth showing; later milestones add
-to it in the open.
+**Now:** 47 register triples are accepted; the next batches focus on grammatical-but-unnatural items. The repo goes public once milestone 3 has a result.
 
-Licences: code under MIT, models non-commercial (CC BY-NC 4.0), because the EN-DE training data
-and NLLB/CometKiwi carry non-commercial terms. Training data is never redistributed.
+## 1. An honest EN-DE baseline · Done
+- XLM-RoBERTa regression model and Trainer loop with Pearson/Spearman/MAE; contrastive evaluation protocol
+- Found why `evaluate.py` reported 0.0017: transformers 5 builds an empty tokenizer instead of raising. Fixed (`model.load_tokenizer`), and `train.py` re-checks predictions after saving
+- Found a split leak (1,002 source sentences, every test source also in training); added `split_by: source`
+- z-score labels, dynamic padding, pinned library versions for local and Colab
+- Trained both baselines on the source-grouped split: raw labels 0.204 / 0.215, **z-scores 0.317 / 0.231** (test Pearson / Spearman)
+- Still open: put the numbers in context with published WMT21 QE results (cited, not reproduced); optionally more WMT years, mean pooling, `xlm-roberta-large`
 
-## Done so far
+**Done when:** the baseline is defensible in an interview: the split is justified and the numbers reproduce from a clean clone.
 
-- [x] Project skeleton, data pipeline, XLM-RoBERTa regression model, Trainer loop with Pearson/Spearman/MAE
-- [x] Contrastive register evaluation protocol (`evaluate.py --contrastive_set`)
-- [x] First EN-DE run (May 2026, Colab): test Pearson 0.236 / Spearman 0.189, on a split that turned out to leak (below)
-- [x] Found why `evaluate.py` reported 0.0017 for that model: transformers 5 builds an empty tokenizer instead of raising when a checkpoint has none. Fixed (`model.load_tokenizer`), and `train.py` now re-checks predictions after saving
-- [x] Found a split leak: 13,572 rows but only 1,002 source sentences, so every test source was also in training. Added `split_by: source`
-- [x] z-score labels as an option, dynamic padding (faster training), pinned library versions for local and Colab
+## 2. The register test set (ES→EN) · In progress · 47 of ~200 triples
+- `ANNOTATION.md`: what counts as a naturalness/register error vs a meaning error; nine categories (calque, article, subject, preposition, tense/aspect, word order, register, literal, false-friend control) and how to judge an item
+- Triples of (Spanish source, natural English, correct-but-unnatural English): Claude drafts candidates from Tatoeba, you write, fix and judge every one. First batch reviewed: 47 accepted, 1 rejected, 5 revised
+- Next batches: mostly the grammatical-but-unnatural kind (only 11 of the 47 so far), drawn from Tatoeba sentences the MT model never trained on
+- Optional: a second annotator on 50 triples, and agreement (Cohen's kappa)
 
-## Milestone 1: an honest EN-DE baseline
+**Done when:** 150–300 accepted triples you'd defend line by line, each with a category and a one-line reason.
 
-- [x] Train `ende_general` (raw labels) and `ende_general_z` (z-scores) on the source-grouped split: test Pearson 0.204 vs 0.317
-- [x] Results table: row vs source split (how much the leak inflated the score), raw vs z labels (in README)
-- [ ] Put the numbers in context with published WMT21 QE results for EN-DE (cited, not reproduced)
-- [ ] Optional: more EN-DE training data from other WMT years, keeping source sentences disjoint across splits
-- [ ] Optional ablations: mean pooling vs the `[CLS]` pooler; `xlm-roberta-large` if it fits on a T4
+## 3. Do QE models notice? (then go public) · Next
+- Ranking accuracy per category for the EN-DE model (zero-shot on ES→EN) and CometKiwi as a strong reference (Colab; accept CometKiwi's licence on Hugging Face first)
+- Bonus: score your own ES→EN MT model's outputs on the set's sources and see which categories it falls into
+- README rewritten for outsiders: question → data → method → results → limits, with examples per category
+- Rename `src/evaluate.py` → `src/evaluation.py` (it shadows the Hugging Face `evaluate` package); a few tests (no source in two splits, tokenizer guard, metrics)
+- LICENSE (MIT code) plus data and model licence notes; make the repo public
 
-**Exit criteria**
-- A baseline you can defend in an interview: the split is justified, the numbers reproduce from a clean clone.
+**Done when:** a public repo whose README answers the question with a per-category table and examples.
 
-## Milestone 2: the register test set (ES→EN)
+## 4. ES-EN training data and transfer · Later
+- Machine translations of Tatoeba's Spanish sentences into English with NLLB-200 (distilled 600M) on Colab
+- Pseudo-labels from CometKiwi; spot-check 100 of them yourself (where do you and CometKiwi disagree?)
+- Transfer experiment: the EN-DE model zero-shot on ES→EN vs fine-tuned on the pseudo-labels, on DA-style scores and on the register set
 
-- [x] `ANNOTATION.md`: what counts as a naturalness/register error vs a meaning (adequacy) error, with categories and examples:
-  calques (*make a question*), false friends (*actually* for *actualmente*), article overuse (*the life is hard*),
-  dropped or extra subjects (*is raining*), prepositions (*depend of*, *married with*), tense and aspect
-  (*since two years*), word order, and register (*usted* rendered as stiff, formal English)
-- [ ] 150–300 triples (Spanish source, natural English, correct-but-unnatural English). Claude drafts candidates from Tatoeba; you write, fix and judge every one (first 48 drafted in `data/register/candidates.tsv`, unreviewed)
-- [ ] Optional: a second annotator on 50 triples, and agreement (Cohen's kappa)
+**Done when:** a transfer table (zero-shot vs fine-tuned) and a short note on where the pseudo-labels disagree with a human.
 
-**Exit criteria**
-- A test set you'd defend line by line, with every triple's category and a one-line reason.
+## 5. Teach it register · Later
+- Contrastive fine-tuning: a margin-ranking loss on triples (cross-validated folds, never the test triples) mixed with the DA regression loss
+- Does ranking accuracy rise without hurting correlation with human DA scores?
+- Stretch: a word-level OK/BAD head (design notes in `model.py` and `data.py`)
 
-## Milestone 3: do QE models notice? (then go public)
+**Done when:** a before/after table on held-out triples and on the DA test set.
 
-- [ ] Ranking accuracy per category for the EN-DE model (zero-shot on ES→EN) and CometKiwi as a strong reference (Colab; accept CometKiwi's licence on Hugging Face first)
-- [ ] Bonus: score your own ES→EN MT model's outputs on the set's sources, and see which categories it falls into
-- [ ] README rewritten for outsiders: question → data → method → results → limits, with examples per category
-- [ ] Rename `src/evaluate.py` → `src/evaluation.py` (it shadows the Hugging Face `evaluate` package); a few tests (no source in two splits, tokenizer guard, metrics)
-- [ ] LICENSE (MIT code) plus data/model licence notes; **make the repo public**. History is a handful of commits with no secrets or data; fine as is, or squash into one "initial public release" (your call)
+## 6. Showcase · Later
+- `REPORT.md`: a short paper-style write-up of milestones 1–5
+- The model on the Hugging Face Hub (CC BY-NC 4.0) with a model card; a Space that scores two translations of one sentence side by side
+- GitHub Actions running the tests
 
-**Exit criteria**
-- A public repo whose README answers the question with a per-category table and examples.
+**Done when:** a recruiter can read the report, try the demo, and see the code run in CI.
 
-## Milestone 4: ES-EN training data and transfer
-
-- [ ] Machine translations of Tatoeba's Spanish sentences into English with NLLB-200 (distilled 600M) on Colab
-- [ ] Pseudo-labels from CometKiwi
-- [ ] Spot-check 100 pseudo-labels yourself: how often do you agree with CometKiwi, and where not?
-- [ ] Transfer experiment: the EN-DE model zero-shot on ES→EN vs fine-tuned on the pseudo-labels, on DA-style scores and on the register set
-
-**Exit criteria**
-- A transfer table (zero-shot vs fine-tuned) and a short note on where the pseudo-labels disagree with a human.
-
-## Milestone 5: teach it register
-
-- [ ] Contrastive fine-tuning: a margin-ranking loss on triples (cross-validated folds, never the test triples) mixed with the DA regression loss
-- [ ] Does ranking accuracy rise without hurting correlation with human DA scores?
-- [ ] Stretch: word-level OK/BAD head (design notes in `model.py` and `data.py`)
-
-**Exit criteria**
-- A before/after table on held-out triples and on the DA test set.
-
-## Milestone 6: showcase
-
-- [ ] `REPORT.md`: a short paper-style write-up of Milestones 1–5
-- [ ] Model on the Hugging Face Hub (CC BY-NC 4.0) with a model card; a Space demo that scores two translations of one sentence side by side
-- [ ] GitHub Actions running the tests
+## Decisions
+- **Direction:** Spanish → English, so the judge (you) assesses English naturalness.
+- **Licences:** code under MIT; models non-commercial (CC BY-NC 4.0), since the EN-DE training data and NLLB/CometKiwi carry non-commercial terms. Training data is never redistributed.
+- **Public:** at the end of milestone 3, once there's a result worth showing; later milestones continue in the open.
