@@ -2,7 +2,7 @@
 
 **Goal:** find out whether translation quality-estimation (QE) models notice when a translation is correct but unnatural (a calque, the wrong register, word-for-word phrasing), build the test that measures it, and try to teach a model the difference.
 
-**Now:** 47 register triples are accepted; the next batches focus on grammatical-but-unnatural items. The repo goes public once milestone 3 has a result.
+**Now:** 47 register triples are accepted and 41 more are waiting in the Helm's Labeling tab, judged blind first. The repo goes public once milestone 3 has a result.
 
 ## 1. An honest EN-DE baseline · Done
 - XLM-RoBERTa regression model and Trainer loop with Pearson/Spearman/MAE; contrastive evaluation protocol
@@ -14,10 +14,12 @@
 
 **Done when:** the baseline is defensible in an interview: the split is justified and the numbers reproduce from a clean clone.
 
-## 2. The register test set (ES→EN) · In progress · 47 of ~200 triples
+## 2. The register test set (ES→EN) · In progress · 47 of ~200 triples accepted, 41 proposed
 - `ANNOTATION.md`: what counts as a naturalness/register error vs a meaning error; nine categories (calque, article, subject, preposition, tense/aspect, word order, register, literal, false-friend control) and how to judge an item
 - Triples of (Spanish source, natural English, correct-but-unnatural English): Claude drafts candidates from Tatoeba, you write, fix and judge every one. First batch reviewed: 47 accepted, 1 rejected, 5 revised
-- Next batches: mostly the grammatical-but-unnatural kind (only 11 of the 47 so far), drawn from Tatoeba sentences the MT model never trained on
+- Labeling tab in the Helm: one item at a time, keyboard-driven, judged **blind** (A/B, then the intent is revealed); blind agreement becomes a reported number *(done)*
+- Batch 2: 41 candidates aimed at the thin categories, 20 grammatical-but-unnatural *(proposed, to judge)*
+- Next batches: mostly the grammatical-but-unnatural kind, held-out sentences where the 500-sentence held-out set allows
 - Optional: a second annotator on 50 triples, and agreement (Cohen's kappa)
 
 **Done when:** 150–300 accepted triples you'd defend line by line, each with a category and a one-line reason.
