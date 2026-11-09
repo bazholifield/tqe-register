@@ -2,7 +2,7 @@
 
 **Goal:** find out whether translation quality-estimation (QE) models notice when a translation is correct but unnatural (a calque, the wrong register, word-for-word phrasing), build the test that measures it, and try to teach a model the difference.
 
-**Now:** 47 register triples are accepted and 85 more (batches 2 and 3) are waiting in the Helm's Labeling tab, judged blind first. The milestone 3 scoring runs end to end; a dry run found that unnatural versions are usually longer, so every result is reported against a "prefer the shorter" baseline. The repo goes public once milestone 3 has a result.
+**Now:** 62 register triples are accepted and 69 are waiting in the Helm's Labeling tab (blind agreement so far: 14 of 16). Publishing waits for 150 accepted, more than the current batches can give, so a batch 4 of items where the unnatural version isn't longer comes next. The final scoring runs on Colab, always beside the "prefer the shorter" baseline.
 
 ## 1. An honest EN-DE baseline · Done
 - XLM-RoBERTa regression model and Trainer loop with Pearson/Spearman/MAE; contrastive evaluation protocol
@@ -32,7 +32,7 @@
 - Rename `src/evaluate.py` → `src/evaluation.py` (it shadows the Hugging Face `evaluate` package); a few tests (no source in two splits, tokenizer guard, metrics)
 - LICENSE (MIT code) plus data and model licence notes; make the repo public
 
-**Done when:** a public repo whose README answers the question with a per-category table and examples.
+**Done when:** 150+ accepted triples are scored, and a public repo's README answers the question with a per-category table and examples, next to the length baseline.
 
 ## 4. ES-EN training data and transfer · Later
 - Machine translations of Tatoeba's Spanish sentences into English with NLLB-200 (distilled 600M) on Colab
@@ -58,4 +58,5 @@
 ## Decisions
 - **Direction:** Spanish → English, so the judge (you) assesses English naturalness.
 - **Licences:** code under MIT; models non-commercial (CC BY-NC 4.0), since the EN-DE training data and NLLB/CometKiwi carry non-commercial terms. Training data is never redistributed.
-- **Public:** at the end of milestone 3, once there's a result worth showing; later milestones continue in the open.
+- **Public:** at the end of milestone 3, with at least **150 accepted triples** (decided Nov 2026); later milestones continue in the open.
+- **Where the final scoring runs:** Colab (the z-score EN-DE model and CometKiwi both run there), not on a local copy of the checkpoints.
