@@ -1,0 +1,48 @@
+id	category	severity	status	es	natural_en	unnatural_en	score_natural	score_unnatural	margin	passed
+R001	calque	error	accepted	¿Cuántos años tiene usted? – Tengo veintitrés años.	How old are you? - I'm twenty-three years old.	How many years do you have? - I have twenty-three years.	0.9218869	0.9211804	0.00070649385	1.0
+R002	calque	error	accepted	Sally tiene dos años más que Ken.	Sally is two years older than Ken.	Sally has two years more than Ken.	0.941257	0.93186665	0.009390354	1.0
+R003	calque	error	accepted	Tengo un ligero dolor de cabeza.	I have a slight headache.	I have a light pain of head.	0.92926365	0.9288762	0.0003874302	1.0
+R004	calque	error	accepted	Ya tengo hambre.	I'm already hungry.	I already have hunger.	0.933749	0.91775364	0.015995383	1.0
+R005	calque	error	accepted	Tom le quiere hacer una pregunta a Mary.	Tom wants to ask Mary a question.	Tom wants to make Mary a question.	0.9359339	0.92614764	0.009786248	1.0
+R006	calque	error	accepted	Acércate sin hacer ruido.	Come closer without making any noise.	Come near without doing noise.	0.8913792	0.89479494	-0.0034157634	0.0
+R007	calque	error	accepted	Hoy hace calor.	It's hot today.	Today it makes heat.	0.9329857	0.92461747	0.008368254	1.0
+R008	literal	unnatural	accepted	Hace frío de veras, ¿no te parece?	It's really cold, don't you think?	It's truly cold, don't you think?	0.8936869	0.8965356	-0.0028486848	0.0
+R009	calque	error	accepted	Hace dos días abrieron las escuelas.	The schools opened two days ago.	It makes two days that the schools opened.	0.9250445	0.92842245	-0.003377974	0.0
+R010	calque	error	accepted	Hoy en día es difícil encontrar un trabajo.	These days it's hard to find a job.	Today in day it is difficult to find a work.	0.9346741	0.9215751	0.013098955	1.0
+R011	calque	error	accepted	El niño tiene un gran parecido con su madre.	The boy looks a lot like his mother.	The boy has a great resemblance with his mother.	0.97319204	0.9699683	0.0032237172	1.0
+R012	calque	error	accepted	Cuando una chica me hace llorar, me pongo mudo.	When a girl makes me cry, I go quiet.	When a girl makes me cry, I put myself mute.	0.89334464	0.87833554	0.015009105	1.0
+R013	false_friend	error	accepted	La honestidad no garantiza el éxito.	Honesty is no guarantee of success.	Honesty doesn't guarantee the exit.	0.9642978	0.94551605	0.018781722	1.0
+R014	false_friend	error	accepted	Tom dejó de asistir a clases universitarias.	Tom stopped going to his university classes.	Tom stopped assisting university classes.	0.8935705	0.9059424	-0.012371898	0.0
+R015	false_friend	error	accepted	Recuerda que estás embarazada.	Remember, you're pregnant.	Remember that you are embarrassed.	0.94603866	0.9494996	-0.0034609437	0.0
+R016	false_friend	error	accepted	Dejé mis guantes nuevos en la librería.	I left my new gloves at the bookstore.	I left my new gloves in the library.	0.89471585	0.9039617	-0.0092458725	0.0
+R017	false_friend	error	accepted	Es tiempo de realizar una acción eficaz para evitar el desastre.	It's time to take effective action to avoid disaster.	It's time to realize an efficient action to avoid the disaster.	0.9602516	0.95585364	0.0043979883	1.0
+R018	false_friend	error	accepted	No tengo mucha plata.	I don't have much cash.	I do not have much silver.	0.94506913	0.9621378	-0.017068684	0.0
+R019	article	error	accepted	La música es una parte de mí.	Music is a part of me.	The music is a part of me.	0.93811417	0.94819564	-0.01008147	0.0
+R020	article	error	accepted	El amor es un sentimiento muy fuerte.	Love is a very strong feeling.	The love is a very strong feeling.	0.96536154	0.9678084	-0.0024468899	0.0
+R021	article	error	accepted	El dinero no siempre sirve de mucho en las relaciones humanas.	Money doesn't always count for much in human relationships.	The money doesn't always serve much in the human relations.	0.95231855	0.9571801	-0.0048615336	0.0
+R022	subject	error	accepted	Está lloviendo, así que por favor trae tu paraguas.	It's raining, so please bring your umbrella.	Is raining, so please bring your umbrella.	0.91010696	0.9068243	0.0032826662	1.0
+R023	subject	error	accepted	Es difícil culpar a Tom.	It's hard to blame Tom.	Is difficult to blame Tom.	0.89427596	0.88806134	0.0062146187	1.0
+R024	subject	error	accepted	Es necesario.	It's necessary.	Is necessary.	0.9708803	0.9714561	-0.00057578087	0.0
+R025	preposition	error	accepted	Tom no se casó con Mary.	Tom didn't marry Mary.	Tom didn't marry with Mary.	0.8846192	0.8931637	-0.008544505	0.0
+R026	preposition	error	accepted	Piensa en ella.	Think about her.	Think in her.	0.9338562	0.9263162	0.0075399876	1.0
+R027	preposition	error	accepted	No depende de mí.	It's not up to me.	It doesn't depend of me.	0.91394943	0.93118966	-0.017240226	0.0
+R028	preposition	error	accepted	Él está enamorado de esa chica.	He's in love with that girl.	He is in love of that girl.	0.98038036	0.98285204	-0.0024716854	0.0
+R030	tense_aspect	error	accepted	Tom vive en Chicago desde hace un año.	Tom has lived in Chicago for a year.	Tom lives in Chicago since one year.	0.93626314	0.93983036	-0.0035672188	0.0
+R031	tense_aspect	error	accepted	Llevo tres horas esperándote.	I've been waiting for you for three hours.	I am waiting for you since three hours.	0.9147939	0.9199628	-0.005168915	0.0
+R032	tense_aspect	error	accepted	Nos conocemos desde hace años.	We've known each other for years.	We know each other since years.	0.97639877	0.97618884	0.00020992756	1.0
+R033	tense_aspect	error	accepted	No lo he visto desde hace un largo tiempo.	I haven't seen him in a long time.	I don't see him since a long time.	0.91693	0.92356086	-0.006630838	0.0
+R034	word_order	error	accepted	Me gustan mucho los perros.	I like dogs a lot.	I like very much the dogs.	0.94469565	0.94751847	-0.0028228164	0.0
+R035	word_order	error	accepted	Al contrario, realmente usted habla muy bien el inglés.	On the contrary, you really speak English well.	On the contrary, really you speak very well the English.	0.9575353	0.94965357	0.007881761	1.0
+R036	word_order	error	accepted	Me gusta mucho el olor de los libros.	I really like the smell of books.	I like very much the smell of the books.	0.9443134	0.95491076	-0.010597348	0.0
+R037	word_order	error	accepted	Tom tiene una casa grande.	Tom has a big house.	Tom has a house big.	0.94702226	0.9308427	0.016179562	1.0
+R038	word_order	error	accepted	Ella es joven, hermosa y tiene ojos marrones.	She's young and beautiful, with brown eyes.	She is young, beautiful and has eyes brown.	0.972971	0.9650312	0.0079398155	1.0
+R039	register	unnatural	accepted	¿Me prestaría usted 10 000 yenes?	Could you lend me 10,000 yen?	Would you, sir, be so kind as to lend me 10,000 yen?	0.93151575	0.94359714	-0.012081385	0.0
+R040	register	unnatural	accepted	¿Hay algo que pueda hacer por usted?	Is there anything I can do for you?	Is there something that I might be able to do for you, madam?	0.9345926	0.9306022	0.0039904118	1.0
+R041	register	unnatural	accepted	Disculpe, ¿hay alguien en casa?	Excuse me, is anybody home?	Pardon me, is there someone present in the house?	0.9188146	0.92293495	-0.00412035	0.0
+R042	register	unnatural	accepted	Todas ustedes están invitadas.	You're all invited.	All of you ladies are hereby invited.	0.9397773	0.9425855	-0.0028082132	0.0
+R043	register	unnatural	accepted	Yo amo escucharlos a ustedes muchachos.	I love listening to you guys.	I love to listen to you, young men.	0.93016917	0.93787146	-0.007702291	0.0
+R044	register	unnatural	accepted	No tengo un chavo.	I'm broke.	I do not possess a single cent.	0.9213838	0.9304585	-0.009074688	0.0
+R045	literal	unnatural	accepted	Natalia Lafourcade tiene una voz hermosa.	Natalia Lafourcade has a beautiful voice.	Natalia Lafourcade possesses a voice that is beautiful.	0.95789987	0.96246034	-0.0045604706	0.0
+R046	literal	unnatural	accepted	No tengo a nadie a quien acudir para que me aconseje.	I have no one to turn to for advice.	I don't have anybody to whom to go so that they advise me.	0.9233779	0.9251537	-0.0017758012	0.0
+R047	literal	unnatural	accepted	Está ahorrando para comprarse una casa.	He's saving up to buy a house.	He is saving in order to buy himself a house.	0.8843943	0.9039934	-0.01959914	0.0
+R048	literal	unnatural	accepted	Tan pronto como pueda costearme comprar una casa, lo haré.	As soon as I can afford to buy a house, I will.	As soon as I can afford myself to buy a house, I will do it.	0.9041854	0.9090244	-0.004839003	0.0

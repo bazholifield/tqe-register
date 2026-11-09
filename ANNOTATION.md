@@ -84,7 +84,7 @@ in the README). `source_set` says which part of the MT project's Tatoeba data ea
 `tatoeba-heldout` sentences were never in the ES→EN MT model's training data, so that model can be
 scored on them fairly later; `tatoeba-pool` sentences were. Prefer held-out sources as the set grows.
 
-## Status (October 2026)
+## Status (November 2026)
 
 First batch: 48 candidates drafted by Claude and reviewed by the author: **47 accepted, 1 rejected**
 (R029: the ✗ version read as acceptable British English, so the pair had no contrast). Five were
@@ -98,6 +98,20 @@ subject 4); 20 `unnatural`, 21 `error`. Subject and tense items are inherently u
 the unnatural share rises mainly through register, literal, article and word-order items. 11 come
 from held-out sentences; the held-out Tatoeba set (500 sentences) is too small to supply targeted
 items for every category, so the rest are from the pool. Judged blind in the Helm.
+
+Third batch: 44 candidates (R090–R133) proposed on 2026-11-02: calque 7, literal 7, register 6,
+article 5, word order 5, preposition 4, tense/aspect 4, subject 3, false-friend controls 3; 22
+`unnatural`, 22 `error`; 9 from held-out sentences. Mostly collocations Spanish speakers carry over
+(*cometer un error* → "commit an error", *prestar atención* → "lend attention"), slang made stiff,
+and a few deliberately subtle pairs (R094, R098).
+
+**Length is a confound (found 2026-11-02).** In most triples the unnatural version is longer (an
+extra article, wordier phrasing), so a scorer that simply prefers the shorter English gets 73% of
+the accepted naturalness items right with no model at all, and 100% of register. Every result is
+reported next to that baseline, plus accuracy on the items where the unnatural version isn't longer
+(`src/register_eval.py`). From batch 4, aim for those: dropped articles ("I went to cinema"),
+register that is too casual rather than too stiff ("Gimme the menu"), missing auxiliaries, and
+calques that are shorter than the natural phrase.
 
 Lessons from the first review, worth keeping in mind for later batches:
 - The judge's dialect matters: an American judge may accept British usage as natural, and vice versa.
