@@ -1,5 +1,5 @@
 """
-evaluate.py — Offline evaluation of a trained TQE checkpoint.
+evaluation.py — Offline evaluation of a trained TQE checkpoint.
 
 Standard metrics:  Pearson r, Spearman rho, MAE vs. DA scores.
 Register metric:   % of contrastive (fluent, disfluent) pairs ranked correctly.
@@ -7,12 +7,12 @@ Register metric:   % of contrastive (fluent, disfluent) pairs ranked correctly.
 
 Usage:
   # Standard evaluation on a dataset split:
-  python src/evaluate.py \\
+  python src/evaluation.py \\
       --checkpoint checkpoints/ende_general/best_model \\
       --lang_pair en-de --domain general --split test
 
   # With contrastive register evaluation:
-  python src/evaluate.py \\
+  python src/evaluation.py \\
       --checkpoint checkpoints/enes_edtech/best_model \\
       --lang_pair en-es --domain edtech --split test \\
       --contrastive_set data/raw/enes_contrastive.tsv

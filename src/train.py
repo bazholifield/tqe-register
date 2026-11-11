@@ -179,10 +179,10 @@ def train(cfg: dict) -> None:
 
 
 def _check_reload(trainer: Trainer, best_dir: str, test_set, max_length: int) -> None:
-    """Reload the saved model and tokenizer the way evaluate.py does and make sure they predict what
+    """Reload the saved model and tokenizer the way evaluation.py does and make sure they predict what
     the in-memory model predicts. A silent save/load problem otherwise only shows up later as a
     model that seems to have learned nothing."""
-    from evaluate import _batch_predict  # src/evaluate.py
+    from evaluation import _batch_predict
 
     sample = test_set.select(range(min(64, len(test_set))))
     expected = trainer.predict(sample).predictions.reshape(-1)

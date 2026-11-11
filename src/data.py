@@ -92,7 +92,7 @@ def _load_enes_edtech() -> pd.DataFrame:
           (~200–500 examples) of (src, fluent_mt, disfluent_mt) triples where
           the distinction is register/naturalness rather than adequacy.
           This is the evaluation surface that standard QE benchmarks miss.
-          See evaluate.py --contrastive_set for the evaluation protocol.
+          See evaluation.py --contrastive_set for the evaluation protocol.
 
     DESIGN NOTE for word-level QE:
       Tatoeba sentences are short and pedagogically clean — a good fit for word-level

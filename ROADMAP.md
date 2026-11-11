@@ -2,7 +2,7 @@
 
 **Goal:** find out whether translation quality-estimation (QE) models notice when a translation is correct but unnatural (a calque, the wrong register, word-for-word phrasing), build the test that measures it, and try to teach a model the difference.
 
-**Now:** 62 register triples are accepted and 69 are waiting in the Helm's Labeling tab (blind agreement so far: 14 of 16). Publishing waits for 150 accepted, more than the current batches can give, so a batch 4 of items where the unnatural version isn't longer comes next. The final scoring runs on Colab, always beside the "prefer the shorter" baseline.
+**Now:** milestone 3's result is in the README: CometKiwi prefers the natural version 87% of the time (86% where length can't help) but is near chance on register (57%), and the EN-DE baseline is at chance on grammatical-but-unnatural items. Next: going public, then teaching a model register (milestones 4–5).
 
 ## 1. An honest EN-DE baseline · Done
 - XLM-RoBERTa regression model and Trainer loop with Pearson/Spearman/MAE; contrastive evaluation protocol
@@ -14,22 +14,23 @@
 
 **Done when:** the baseline is defensible in an interview: the split is justified and the numbers reproduce from a clean clone.
 
-## 2. The register test set (ES→EN) · In progress · 47 of ~200 triples accepted, 85 proposed
+## 2. The register test set (ES→EN) · Done · 158 accepted, 86% blind agreement
 - `ANNOTATION.md`: what counts as a naturalness/register error vs a meaning error; nine categories (calque, article, subject, preposition, tense/aspect, word order, register, literal, false-friend control) and how to judge an item
 - Triples of (Spanish source, natural English, correct-but-unnatural English): Claude drafts candidates from Tatoeba, you write, fix and judge every one. First batch reviewed: 47 accepted, 1 rejected, 5 revised
 - Labeling tab in the Helm: one item at a time, keyboard-driven, judged **blind** (A/B, then the intent is revealed); blind agreement becomes a reported number *(done)*
 - Batch 2: 41 candidates aimed at the thin categories, 20 grammatical-but-unnatural *(proposed, to judge)*
-- Batch 3: 44 candidates, half grammatical-but-unnatural (collocations, slang made stiff, subtle pairs) *(proposed, to judge)*
+- Batch 3: 44 candidates, half grammatical-but-unnatural (collocations, slang made stiff, subtle pairs) *(judged)*
+- Batch 4: 31 candidates, all with the unnatural version no longer than the natural one (bare imperatives as requests, dropped articles, same-length calques, literal questions) *(judged: 29 accepted)*
 - Next batches: items where the unnatural version is **not longer** than the natural one (dropped articles, too-casual register, missing auxiliaries), since length alone predicts 73% of the current set; held-out sentences where the 500-sentence held-out set allows
 - Optional: a second annotator on 50 triples, and agreement (Cohen's kappa)
 
 **Done when:** 150–300 accepted triples you'd defend line by line, each with a category and a one-line reason.
 
-## 3. Do QE models notice? (then go public) · Next
-- Ranking accuracy per category for the EN-DE model (zero-shot on ES→EN) and CometKiwi as a strong reference (Colab; accept CometKiwi's licence on Hugging Face first) *(`src/register_eval.py` built Nov 2026: per category and severity with 95% Wilson intervals, the "prefer the shorter" baseline, a length-controlled line, and your blind agreement as the human reference. Dry run on the 47 accepted with the May 2026 model, which predates the leak fix: 41%, margins near zero. The real run uses `ende_general_z`)*
+## 3. Do QE models notice? (then go public) · In progress
+- Ranking accuracy per category for the EN-DE model (zero-shot on ES→EN) and CometKiwi as a strong reference (Colab; accept CometKiwi's licence on Hugging Face first) *(`src/register_eval.py` built Nov 2026: per category and severity with 95% Wilson intervals, the "prefer the shorter" baseline, a length-controlled line, and your blind agreement as the human reference. Dry run on the 47 accepted with the May 2026 model, which predates the leak fix: 41%, margins near zero. The real run uses `ende_general_z`)* *(done Nov 11, on 158 triples: CometKiwi 87%, EN-DE model 63%, length baseline 62%; register is CometKiwi's weak spot at 57%)*
 - Bonus: score your own ES→EN MT model's outputs on the set's sources and see which categories it falls into
-- README rewritten for outsiders: question → data → method → results → limits, with examples per category
-- Rename `src/evaluate.py` → `src/evaluation.py` (it shadows the Hugging Face `evaluate` package); a few tests (no source in two splits, tokenizer guard, metrics)
+- README rewritten for outsiders: question → data → method → results → limits, with examples per category *(done)*
+- Rename `src/evaluate.py` → `src/evaluation.py` (it shadows the Hugging Face `evaluate` package); a few tests (no source in two splits, tokenizer guard, metrics) *(done)*
 - LICENSE (MIT code) plus data and model licence notes; make the repo public
 
 **Done when:** 150+ accepted triples are scored, and a public repo's README answers the question with a per-category table and examples, next to the length baseline.

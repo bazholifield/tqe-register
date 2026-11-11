@@ -1,148 +1,120 @@
-# Translation Quality Estimation
+# Register-aware quality estimation for Spanish → English
 
-Reference-free quality estimation for machine translation: 
+Quality estimation (QE) models score a machine translation without a reference. They're trained on
+human judgments of adequacy (does the English say what the Spanish says?), so a translation can
+score well while sounding nothing like a fluent speaker: *"How many years do you have?"* for
+*¿Cuántos años tienes?* means the right thing and no one would say it. For a language-learning app,
+that's the failure that matters, because learners copy what they read.
 
-Given a source sentence and an MT output, predict how good the translation is. No reference translation
-needed for inference.
+This project builds the test that measures whether QE models notice the difference. The short
+answer: the strongest open model mostly does, except for register (how formal or polite the English
+is), which it barely distinguishes.
 
-## The actual problem I'm trying to solve
+## The test set
 
-Most QE research benchmarks against news MT. Most annotators aim just to preserve the original meaning. It's not the same question a language
-learner needs answered, which is closer to: "would a fluent speaker say it this way?"
+`data/register/candidates.tsv` holds triples of a Spanish sentence (from Tatoeba), a natural English
+translation, and an English translation that is accurate but unnatural in the way Spanish
+interference or literal MT makes it. A model passes an item when it scores the natural version
+higher. Every triple was written or checked by hand, and judged **blind** first (two versions in a
+random order, without knowing which was drafted as natural). Guidelines: [ANNOTATION.md](ANNOTATION.md).
 
-A translation can be useful and still teach a learner bad habits like
-unnatural word order, calque phrasing, or an excessively formal register.
-An annotator who speaks the target language
-fluently might score an overly literal translation 85/100 because nothing is actually wrong, just
-slightly off. That's a problem if the output is going into a language learning app.
+| Category | Accepted | Example of the unnatural version |
+|---|---|---|
+| calque | 30 | "I have twenty-three years" (*tengo veintitrés años*) |
+| literal | 24 | "How is this restaurant called?" (*¿cómo se llama?*) |
+| register | 23 | "Would you be so kind as to tell me…" for a plain question; "Give me a glass of milk" as a request |
+| article | 22 | "The health is the wealth"; "He's dentist" |
+| word order | 16 | "He likes very much music" |
+| preposition | 13 | "I've been thinking in you" (*pensar en*) |
+| tense / aspect | 12 | "I know her since a long time" (*desde hace*) |
+| subject | 10 | "Is difficult to learn a foreign language" |
+| false friend (control) | 8 | "My uncle is actually staying in Hong Kong" for *actualmente* (currently) |
 
-This project has two angles:
+**158 triples**: 150 naturalness items (64 grammatical but unnatural, 86 ungrammatical interference) and 8 false-friend controls. False friends change
+the meaning, so any QE model should catch them; they're a control, reported separately. Judging
+blind, I picked the drafted natural version in **100 of 116 items (86%)**; most of the rest I judged
+both fine, and those pairs are kept as the hardest cases.
 
-1. **Cross-lingual transfer**: train on EN-DE (WMT21 DA scores, news domain),
-   evaluate on EN-ES. Does the transfer work well?
-2. **Domain adaptation**: general news MT quality vs. EdTech / language learning content.
-   Does a model trained on news DA scores penalize unnatural register, and if not, can we fix that with a small contrastive evaluation set?
+### Length is a confound
 
-The second question is the more interesting one. My plan is to build a contrastive
-evaluation set of (source, fluent translation, technically-correct-but-unnatural translation)
-triples and measure whether or not the model ranks them right. Standard benchmarks don't
-measure this well.
+Unnatural versions are usually longer: an extra article, a wordier clause, an added "sir". A scorer
+that simply prefers the shorter English gets 62% of the 150 naturalness items right. So every result is
+reported next to that baseline, and separately on the 69 items where the unnatural version isn't
+longer (dropped articles, bare imperatives used as requests, same-length calques like "give a
+walk"). There the baseline scores 18%, so a model can only do well by noticing naturalness.
 
-## Architecture
+## Results
 
-XLM-RoBERTa base with a regression head on top of the `[CLS]` token:
+How often each scorer rates the natural version higher, on all 158 triples (95% Wilson intervals).
+CometKiwi (`Unbabel/wmt22-cometkiwi-da`) is the strong reference; the EN-DE model is my baseline below,
+used zero-shot on Spanish → English.
 
-```
-[CLS] source sentence [SEP] machine translation [SEP]
-         ↓ XLM-RoBERTa encoder
-         ↓ [CLS] pooler output
-         ↓ Dropout(0.1)
-         ↓ Linear(768, 1)
-         quality score (float)
-```
+| | Prefer shorter | EN-DE model | CometKiwi |
+|---|---|---|---|
+| Naturalness, all 150 items | 62% | 63% (55–70) | **87%** (81–92) |
+| … where length can't help (69) | 18% | 64% (52–74) | **86%** (75–92) |
+| Grammatical but unnatural (64) | 80% | 53% (41–65) | 75% (63–84) |
+| Ungrammatical interference (86) | 49% | 70% (59–78) | 97% (90–99) |
+| False friends, control (8) | 56% | 62% | 100% |
 
-Instead of sigmoid, using raw regression output, MSE loss against normalized DA scores.
-Training metric: Pearson r on validation set. Word-level OK/BAD labels are on the roadmap.
+| Category (n) | Prefer shorter | EN-DE model | CometKiwi |
+|---|---|---|---|
+| preposition (13) | 46% | 54% | 100% |
+| word order (16) | 75% | 69% | 100% |
+| subject (10) | 30% | 100% | 100% |
+| article (22) | 61% | 45% | 95% |
+| calque (30) | 73% | 63% | 93% |
+| tense / aspect (12) | 21% | 75% | 92% |
+| literal (24) | 75% | 62% | 79% |
+| **register (23)** | 72% | 57% | **57%** |
 
-## Project structure
+- **CometKiwi notices naturalness, not just length.** It scores 86% on the items where the shorter
+  version isn't the natural one, where the length baseline manages 18%.
+- **Register is its blind spot.** At 57% it's close to chance, and its ten register misses go both
+  ways: too formal ("I do not possess a single cent" for "I'm broke", "Would you permit me to speak
+  with Pedro?") and too direct, the Spanish bare imperative used as a request ("Give me a glass of
+  milk." for "Could I have a glass of milk?").
+- **Unnatural is harder than ungrammatical.** CometKiwi catches 97% of interference errors but 75% of
+  grammatical-but-unnatural English. My EN-DE model, trained on news and never on Spanish, is at
+  chance on the unnatural items (53%) while catching 70% of the errors: it learned something like
+  grammaticality, not naturalness.
 
-```
-src/
-  data.py       data loading and tokenization
-  model.py      XLM-RoBERTa regression head
-  train.py      HuggingFace Trainer loop
-  evaluate.py   standard + contrastive register evaluation
-  infer.py      single-pair inference
-configs/
-  ende_general.yaml   EN-DE WMT21 training run
-  enes_edtech.yaml    EN-ES EdTech fine-tuning run
-data/
-  raw/          source data (not committed)
-  processed/    cached HuggingFace datasets
-checkpoints/    saved model checkpoints
-results/        eval outputs, W&B logs
-```
+For a language-learning app, that means a QE filter would block most interference errors but pass
+English that sounds stiff or rude. Teaching a model register is the next step ([ROADMAP.md](ROADMAP.md)).
+Per-item scores for error analysis are written by `register_eval.py` for every run.
 
-## Setup
+## The baseline model
 
-```bash
-pip install -r requirements.txt
-```
-
-Python 3.10+. Training runs on a single GPU; the model is XLM-RoBERTa base so
-it fits comfortably on a 16GB card with batch size 32. On a machine without a GPU, install the CPU
-build of PyTorch first (`pip install torch --index-url https://download.pytorch.org/whl/cpu`);
-evaluation and inference run fine on CPU.
-
-Two config keys decide how the data is built, and are saved with the model (`tqe_meta.json`) so
-`evaluate.py` rebuilds the same test split:
-
-- `label`: `raw` (DA scores 0–100, scaled to 0–1) or `z` (z-scores, each annotator standardised)
-- `split_by`: `source` (every translation of a source sentence in one split) or `row` (the original split)
-
-## Usage
-
-**Train EN-DE general domain:**
-```bash
-python src/train.py --config configs/ende_general.yaml
-```
-
-**Fine-tune EN-ES EdTech (from EN-DE checkpoint):**
-```bash
-python src/train.py --config configs/enes_edtech.yaml
-```
-
-**Evaluate on test set:**
-```bash
-python src/evaluate.py \
-    --checkpoint checkpoints/ende_general/best_model \
-    --lang_pair en-de --domain general
-```
-
-**Contrastive register evaluation:**
-```bash
-python src/evaluate.py \
-    --checkpoint checkpoints/enes_edtech/best_model \
-    --lang_pair en-es --domain edtech \
-    --contrastive_set data/raw/enes_contrastive.tsv
-```
-
-**Single-pair inference:**
-```bash
-python src/infer.py \
-    --src "The cat sat on the mat." \
-    --mt "Die Katze saß auf der Matte." \
-    --checkpoint checkpoints/ende_general/best_model
-```
-
-## Data
-
-**EN-DE general**: [WMT21 DA Human Evaluation](https://huggingface.co/datasets/RicardoRei/wmt-da-human-evaluation)
-(`RicardoRei/wmt-da-human-evaluation`, filtered to `lp=en-de, year=2021`).
-Loaded automatically from the HuggingFace hub.
-
-**EN-ES EdTech**: [Tatoeba EN-ES](https://huggingface.co/datasets/Helsinki-NLP/tatoeba_mt)
-as a register proxy — short, pedagogical sentences typical of language learning content.
-**Status: placeholder.** The Tatoeba reference translations are standing in for MT output
-while I set up the NLLB generation pipeline. Quality scores are also placeholder (CometKiwi
-pseudo-labeling is next). See the TODOs in `src/data.py` for the exact pipeline steps.
-
-## Current status
-
-EN-DE baseline (WMT21 DA, October 2026), tested on 1,358 pairs whose source sentences never
-appear in training:
+XLM-RoBERTa base with a regression head on the `[CLS]` token, trained on WMT21 English → German
+direct-assessment scores ([`RicardoRei/wmt-da-human-evaluation`](https://huggingface.co/datasets/RicardoRei/wmt-da-human-evaluation)).
 
 | Labels | Test Pearson r | Test Spearman ρ |
 |---|---|---|
 | Raw DA scores (0–100) | 0.204 | 0.215 |
-| **z-scores** | **0.317** | **0.231** |
+| **z-scores** (per annotator) | **0.317** | **0.231** |
 
-z-scores (each annotator's scores standardised) are clearly the better training target. The first
-run (May 2026) used a row-level split that put every test sentence's source in training too and
-scored 0.236 / 0.189, so the leak inflated less than feared. The plan from here is in
-[ROADMAP.md](ROADMAP.md).
+Tested on 1,358 pairs whose source sentences never appear in training. WMT21 has only about 1,000
+source sentences, each translated by ~13 systems, so a row-level split put every test source in
+training too; splitting by source fixed that. z-scores remove each annotator's harshness or leniency
+and are the better target, as in WMT's own QE tasks.
 
-## W&B logging
+## Running it
 
-Set `use_wandb: true` in the config YAML. If W&B isn't configured the trainer
-falls back to no logging without crashing.
+```bash
+pip install -r requirements.txt   # without a GPU, install CPU PyTorch first
+python src/train.py --config configs/ende_general_z.yaml
+python src/evaluation.py --checkpoint <model> --lang_pair en-de --domain general
+python src/register_eval.py --scorer shorter                          # the baseline
+python src/register_eval.py --scorer tqe --checkpoint <model>         # or --scorer cometkiwi
+pytest
+```
+
+`register_eval.py` prints per-category and per-severity tables and writes per-item scores for error
+analysis. The checkpoint saves how its data was built (`tqe_meta.json`), so evaluation rebuilds the
+same split. `notebooks/register_eval_colab.ipynb` runs the full comparison on a Colab GPU.
+
+## Licences
+
+Code: MIT. Spanish sentences: [Tatoeba](https://tatoeba.org), CC BY 2.0 FR. The WMT DA data and
+CometKiwi carry non-commercial terms, so trained models are for research only, and no training data
+is redistributed here. Next steps are in [ROADMAP.md](ROADMAP.md).

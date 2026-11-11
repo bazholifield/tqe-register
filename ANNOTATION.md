@@ -86,6 +86,8 @@ scored on them fairly later; `tatoeba-pool` sentences were. Prefer held-out sour
 
 ## Status (November 2026)
 
+**Complete for milestone 2: 164 drafted, 158 accepted, 6 rejected; 100 of 116 blind judgments matched the drafted natural version (86%).** The batch-by-batch record follows.
+
 First batch: 48 candidates drafted by Claude and reviewed by the author: **47 accepted, 1 rejected**
 (R029: the ✗ version read as acceptable British English, so the pair had no contrast). Five were
 revised in review (R004, R008, R035, R036, R048). Accepted by category: calque 11, literal 5, false_friend 6, article 3, subject 3, preposition 4, tense_aspect 4, word_order 5, register 6.
@@ -104,6 +106,15 @@ article 5, word order 5, preposition 4, tense/aspect 4, subject 3, false-friend 
 `unnatural`, 22 `error`; 9 from held-out sentences. Mostly collocations Spanish speakers carry over
 (*cometer un error* → "commit an error", *prestar atención* → "lend attention"), slang made stiff,
 and a few deliberately subtle pairs (R094, R098).
+
+Fourth batch: 31 candidates (R134–R164) proposed on 2026-11-11, every one with an unnatural
+version the same length as the natural one or shorter, for the categories where length explained
+almost everything: register 8 (Spanish bare imperatives used as polite requests, "Pass me the salt"
+for "Could you pass me the salt?", the reverse of batch 3's stiffness), article 8 (the indefinite
+article dropped with professions and after tener, "He's dentist"), calque 7 ("give a walk", "make a
+photo"), literal 7 ("What hour is it?", "How is this restaurant called?") and word order 1. The
+register items are deliberately subtle: a bare imperative is fine between close family, so
+`both_fine` is a legitimate answer.
 
 **Length is a confound (found 2026-11-02).** In most triples the unnatural version is longer (an
 extra article, wordier phrasing), so a scorer that simply prefers the shorter English gets 73% of

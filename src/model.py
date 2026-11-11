@@ -95,7 +95,7 @@ def load_tokenizer(checkpoint: str, fallback: str = "xlm-roberta-base"):
 
     Check for the files rather than catching an error: transformers 5 no longer raises when a folder
     has no tokenizer files. It quietly builds an empty tokenizer that turns every word into <unk>,
-    which is what made the first EN-DE model score Pearson 0.0017 in evaluate.py instead of 0.236.
+    which is what made the first EN-DE model score Pearson 0.0017 in evaluation.py (then evaluate.py) instead of 0.236.
     """
     has_files = any((Path(checkpoint) / f).exists() for f in ("tokenizer.json", "sentencepiece.bpe.model"))
     tokenizer = AutoTokenizer.from_pretrained(checkpoint if has_files else fallback)

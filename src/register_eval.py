@@ -51,7 +51,7 @@ CONTROL = "false_friend"
 def tqe_scorer(checkpoint: str, max_length: int = 256, batch_size: int = 16):
     import torch
 
-    from evaluate import _batch_predict
+    from evaluation import _batch_predict
     from model import TQEModel, load_tokenizer
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -63,13 +63,14 @@ def tqe_scorer(checkpoint: str, max_length: int = 256, batch_size: int = 16):
 def cometkiwi_scorer(batch_size: int = 16):
     try:
         from comet import download_model, load_from_checkpoint
-    except ImportError:
-        raise SystemExit("cometkiwi needs `pip install unbabel-comet` (and the model's licence accepted on Hugging Face)")
+    except ImportError as e:  # say what actually failed: a broken dependency looks the same as a missing package
+        raise SystemExit(f"cometkiwi needs `pip install unbabel-comet` (and its licence accepted on Hugging Face): {e!r}")
     model = load_from_checkpoint(download_model("Unbabel/wmt22-cometkiwi-da"))
 
     def score(srcs, mts):
         data = [{"src": s, "mt": m} for s, m in zip(srcs, mts)]
-        return np.array(model.predict(data, batch_size=batch_size, gpus=0).scores)
+        import torch
+        return np.array(model.predict(data, batch_size=batch_size, gpus=1 if torch.cuda.is_available() else 0).scores)
     return score
 
 
@@ -140,6 +141,7 @@ def main():
     ap.add_argument("--triples", default=str(TRIPLES))
     ap.add_argument("--status", nargs="+", default=["accepted"], help="which rows to score (default: accepted)")
     ap.add_argument("--label", default="", help="a name for this run in the report file (e.g. ende_z)")
+    ap.add_argument("--reports", default=str(REPORTS), help="folder for the per-item scores (Colab: on Drive)")
     args = ap.parse_args()
 
     df = pd.read_csv(args.triples, sep="\t", keep_default_na=False)
@@ -171,13 +173,14 @@ def main():
     print(fmt(table(natural, "severity"), "severity"), "\n")
     print("Human reference, blind agreement:", blind_agreement(scored))
 
-    REPORTS.mkdir(parents=True, exist_ok=True)
+    reports = Path(args.reports)
+    reports.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    out = REPORTS / f"{stamp}-{args.scorer}{'-' + args.label if args.label else ''}.tsv"
+    out = reports / f"{stamp}-{args.scorer}{'-' + args.label if args.label else ''}.tsv"
     cols = ["id", "category", "severity", "status", "es", "natural_en", "unnatural_en",
             "score_natural", "score_unnatural", "margin", "passed"]
     scored[cols].to_csv(out, sep="\t", index=False)
-    print(f"\nPer-item scores: {out.relative_to(ROOT)}")
+    print(f"\nPer-item scores: {out}")
 
 
 if __name__ == "__main__":
