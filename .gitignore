@@ -44,3 +44,6 @@ Thumbs.db
 *.swo
 # notebooks/.ipynb_checkpoints only — track the notebooks themselves
 notebooks/.ipynb_checkpoints/
+
+# Visitors' judgments downloaded from the demo's dataset (private)
+data/crowd/

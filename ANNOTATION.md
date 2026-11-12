@@ -1,4 +1,4 @@
-# Annotation guidelines: the ES→EN register test set
+# Annotation guidelines: the Spanish-to-English register test set
 
 The question this set answers: **does a quality-estimation model prefer the translation a fluent
 English speaker would actually say over one that is accurate but unnatural?** Each item is a triple:
@@ -34,16 +34,16 @@ meaning, so every model should get them right, which gives a baseline for the na
 
 ### Categories
 
-| Category | What it is | Example (unnatural → natural) |
+| Category | What it is | Example (the unnatural version, for the natural one) |
 |---|---|---|
-| `calque` | A Spanish expression translated piece by piece | "I have twenty-three years" → "I'm twenty-three" |
-| `article` | Spanish generic articles kept in English | "The love is a strong feeling" → "Love is a strong feeling" |
-| `subject` | Spanish drops the dummy subject; English needs *it* | "Is raining" → "It's raining" |
+| `calque` | A Spanish expression translated piece by piece | "I have twenty-three years" for "I'm twenty-three" |
+| `article` | Spanish generic articles kept in English | "The love is a strong feeling" for "Love is a strong feeling" |
+| `subject` | Spanish drops the dummy subject; English needs *it* | "Is raining" for "It's raining" |
 | `preposition` | Spanish preposition carried over | "depend of", "married with", "arrive to" |
-| `tense_aspect` | Spanish present + *desde hace* / *llevar* for ongoing states | "I live here since one year" → "I've lived here for a year" |
-| `word_order` | Adjective after noun, adverb before object | "I like very much the dogs" → "I like dogs a lot" |
-| `register` | Formality the English doesn't call for (*usted* as "sir/madam", slang made stiff) or the reverse | "Would you, sir, be so kind as to lend me…" → "Could you lend me…" |
-| `literal` | Grammatical but mirrors the Spanish clause structure; wordy, stilted | "possesses a voice that is beautiful" → "has a beautiful voice" |
+| `tense_aspect` | Spanish present and *desde hace* / *llevar* for ongoing states | "I live here since one year" for "I've lived here for a year" |
+| `word_order` | Adjective after noun, adverb before object | "I like very much the dogs" for "I like dogs a lot" |
+| `register` | Formality the English doesn't call for (*usted* as "sir/madam", slang made stiff) or the reverse | "Would you, sir, be so kind as to lend me…" for "Could you lend me…" |
+| `literal` | Grammatical but mirrors the Spanish clause structure; wordy, stilted | "possesses a voice that is beautiful" for "has a beautiful voice" |
 | `false_friend` | **Control.** A look-alike word with a different meaning | "embarrassed" for *embarazada* (pregnant) |
 
 ## How to judge an item
@@ -59,7 +59,7 @@ meaning, so every model should get them right, which gives a baseline for the na
 
 ### Judging in the Helm (from batch 2)
 
-Open the project in the Helm → **Labeling** tab. Each `proposed` item comes up one at a time:
+Open the project's **Labeling** tab in the Helm. Each `proposed` item comes up one at a time:
 
 1. **Blind first.** You see the Spanish and the two English versions as A and B, in a random but
    stable order, without knowing which was drafted as natural. Press **1** (A is more natural),
@@ -67,7 +67,7 @@ Open the project in the Helm → **Labeling** tab. Each `proposed` item comes up
    relative to the draft's intent: `intended`, `other`, `both_fine` or `both_off`.
 2. **Then the reveal.** Category, severity, reason and source appear, with the intended natural
    version marked. Judge the item with the steps above and press **a** (accepted), **r**
-   (rejected) or **v** (revise), or **e** to edit any field first. ← → move between items.
+   (rejected) or **v** (revise), or **e** to edit any field first. The left and right arrow keys move between items.
 
 `judged_at` records when you last saved an item. The share of `intended` among blind choices is
 the agreement between the drafted contrasts and an independent judgment; it is shown in the tab
@@ -81,7 +81,7 @@ Statuses: `proposed` (drafted, not yet judged), `accepted`, `rejected`, `revise`
 
 Spanish sentences come from [Tatoeba](https://tatoeba.org) (CC BY 2.0 FR; attribution kept here and
 in the README). `source_set` says which part of the MT project's Tatoeba data each came from:
-`tatoeba-heldout` sentences were never in the ES→EN MT model's training data, so that model can be
+`tatoeba-heldout` sentences were never in the Spanish-to-English MT model's training data, so that model can be
 scored on them fairly later; `tatoeba-pool` sentences were. Prefer held-out sources as the set grows.
 
 ## Status (November 2026)
@@ -89,10 +89,10 @@ scored on them fairly later; `tatoeba-pool` sentences were. Prefer held-out sour
 **Complete for milestone 2: 164 drafted, 158 accepted, 6 rejected; 100 of 116 blind judgments matched the drafted natural version (86%).** The batch-by-batch record follows.
 
 First batch: 48 candidates drafted by Claude and reviewed by the author: **47 accepted, 1 rejected**
-(R029: the ✗ version read as acceptable British English, so the pair had no contrast). Five were
+(R029: the unnatural version read as acceptable British English, so the pair had no contrast). Five were
 revised in review (R004, R008, R035, R036, R048). Accepted by category: calque 11, literal 5, false_friend 6, article 3, subject 3, preposition 4, tense_aspect 4, word_order 5, register 6.
 Only 11 are `unnatural`; the next batches should focus on register, literal and collocation
-items. The target is 150–300 accepted triples (ROADMAP Milestone 2).
+items. The target is 150 to 300 accepted triples (ROADMAP Milestone 2).
 
 Second batch: 41 candidates (R049–R089) proposed on 2026-10-28, aimed at the thin categories
 (article 6, tense_aspect 6, preposition 5, word_order 5, register 5, calque 5, literal 5,
@@ -104,7 +104,7 @@ items for every category, so the rest are from the pool. Judged blind in the Hel
 Third batch: 44 candidates (R090–R133) proposed on 2026-11-02: calque 7, literal 7, register 6,
 article 5, word order 5, preposition 4, tense/aspect 4, subject 3, false-friend controls 3; 22
 `unnatural`, 22 `error`; 9 from held-out sentences. Mostly collocations Spanish speakers carry over
-(*cometer un error* → "commit an error", *prestar atención* → "lend attention"), slang made stiff,
+(*cometer un error* as "commit an error", *prestar atención* as "lend attention"), slang made stiff,
 and a few deliberately subtle pairs (R094, R098).
 
 Fourth batch: 31 candidates (R134–R164) proposed on 2026-11-11, every one with an unnatural

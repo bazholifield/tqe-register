@@ -1,10 +1,12 @@
-# Register-aware quality estimation for Spanish → English
+# Register-aware quality estimation for Spanish to English
 
 Quality estimation (QE) models score a machine translation without a reference. They're trained on
 human judgments of adequacy (does the English say what the Spanish says?), so a translation can
 score well while sounding nothing like a fluent speaker: *"How many years do you have?"* for
 *¿Cuántos años tienes?* means the right thing and no one would say it. For a language-learning app,
 that's the failure that matters, because learners copy what they read.
+
+**[Explore the test set](https://huggingface.co/spaces/bazholifield/tqe-register)**: judge items yourself and see how each model ranked them.
 
 This project builds the test that measures whether QE models notice the difference. The short
 answer: the strongest open model mostly does, except for register (how formal or polite the English
@@ -47,14 +49,14 @@ walk"). There the baseline scores 18%, so a model can only do well by noticing n
 
 How often each scorer rates the natural version higher, on all 158 triples (95% Wilson intervals).
 CometKiwi (`Unbabel/wmt22-cometkiwi-da`) is the strong reference; the EN-DE model is my baseline below,
-used zero-shot on Spanish → English.
+used zero-shot on Spanish to English.
 
 | | Prefer shorter | EN-DE model | CometKiwi |
 |---|---|---|---|
-| Naturalness, all 150 items | 62% | 63% (55–70) | **87%** (81–92) |
-| … where length can't help (69) | 18% | 64% (52–74) | **86%** (75–92) |
-| Grammatical but unnatural (64) | 80% | 53% (41–65) | 75% (63–84) |
-| Ungrammatical interference (86) | 49% | 70% (59–78) | 97% (90–99) |
+| Naturalness, all 150 items | 62% | 63% (55 to 70) | **87%** (81 to 92) |
+| … where length can't help (69) | 18% | 64% (52 to 74) | **86%** (75 to 92) |
+| Grammatical but unnatural (64) | 80% | 53% (41 to 65) | 75% (63 to 84) |
+| Ungrammatical interference (86) | 49% | 70% (59 to 78) | 97% (90 to 99) |
 | False friends, control (8) | 56% | 62% | 100% |
 
 | Category (n) | Prefer shorter | EN-DE model | CometKiwi |
@@ -85,16 +87,16 @@ Per-item scores for error analysis are written by `register_eval.py` for every r
 
 ## The baseline model
 
-XLM-RoBERTa base with a regression head on the `[CLS]` token, trained on WMT21 English → German
+XLM-RoBERTa base with a regression head on the `[CLS]` token, trained on WMT21 English to German
 direct-assessment scores ([`RicardoRei/wmt-da-human-evaluation`](https://huggingface.co/datasets/RicardoRei/wmt-da-human-evaluation)).
 
 | Labels | Test Pearson r | Test Spearman ρ |
 |---|---|---|
-| Raw DA scores (0–100) | 0.204 | 0.215 |
+| Raw DA scores (0 to 100) | 0.204 | 0.215 |
 | **z-scores** (per annotator) | **0.317** | **0.231** |
 
 Tested on 1,358 pairs whose source sentences never appear in training. WMT21 has only about 1,000
-source sentences, each translated by ~13 systems, so a row-level split put every test source in
+source sentences, each translated by about 13 systems, so a row-level split put every test source in
 training too; splitting by source fixed that. z-scores remove each annotator's harshness or leniency
 and are the better target, as in WMT's own QE tasks.
 
@@ -109,6 +111,8 @@ python src/register_eval.py --scorer tqe --checkpoint <model>         # or --sco
 pytest
 ```
 
+`space/` is the browser demo (`python space/make_data.py <reports>` rebuilds its data from a run;
+`space/crowd.py` summarises visitors' judgments when recording is on).
 `register_eval.py` prints per-category and per-severity tables and writes per-item scores for error
 analysis. The checkpoint saves how its data was built (`tqe_meta.json`), so evaluation rebuilds the
 same split. `notebooks/register_eval_colab.ipynb` runs the full comparison on a Colab GPU.
