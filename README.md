@@ -111,8 +111,8 @@ python src/register_eval.py --scorer tqe --checkpoint <model>         # or --sco
 pytest
 ```
 
-`space/` is the browser demo (`python space/make_data.py <reports>` rebuilds its data from a run;
-`space/crowd.py` summarises visitors' judgments when recording is on).
+`space/` is the browser demo, a static page (`python space/make_data.py <reports>` rebuilds its
+data from a run).
 `register_eval.py` prints per-category and per-severity tables and writes per-item scores for error
 analysis. The checkpoint saves how its data was built (`tqe_meta.json`), so evaluation rebuilds the
 same split. `notebooks/register_eval_colab.ipynb` runs the full comparison on a Colab GPU.

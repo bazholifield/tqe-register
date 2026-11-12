@@ -2,10 +2,8 @@
 title: TQE Register
 colorFrom: indigo
 colorTo: yellow
-sdk: gradio
-sdk_version: 6.31.0
-python_version: "3.10"
-app_file: app.py
+sdk: static
+app_file: index.html
 pinned: false
 license: cc-by-4.0
 short_description: Do quality-estimation models notice unnatural English?
@@ -22,4 +20,5 @@ does on that category across the test set.
 The 158 items are the hand-built test set from
 [TQE Register](https://github.com/bazholifield/tqe-register), where the method and full results are.
 Spanish sentences come from [Tatoeba](https://tatoeba.org) (CC BY 2.0 FR); the English versions and
-annotations are mine. The scores shown are stored from the project's final run, so no model runs here.
+annotations are mine. The scores shown are stored from the project's final run, so no model runs
+here, and nothing you click is recorded.

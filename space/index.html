@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- TQE Register: the test set item by item, with each scorer's judgment.
+     A visitor judges which of two English translations is natural, then sees how CometKiwi, the
+     EN-DE baseline and the length baseline ranked that pair, and how each does on the item's
+     category. Every judgment shown is stored in triples.json (space/make_data.py), so this is a
+     plain static page: no model, no server, nothing recorded. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TQE Register</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5d6470; --line: #d9d6cf; --card: #ffffff;
+    --accent: #3b4fb8; --good: #1f7a45; --bad: #a33a2b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181c; --fg: #e6e6e3; --muted: #a0a4ab; --line: #34373d; --card: #1f2227;
+            --accent: #8b9cf2; --good: #5cc98a; --bad: #f08a78; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 12px; }
+  a { color: var(--accent); }
+  .intro, .note { color: var(--muted); }
+  label { display: block; font-size: 0.9rem; color: var(--muted); margin: 24px 0 6px; }
+  select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
+           background: var(--card); color: var(--fg); max-width: 100%; }
+  .spanish { font-size: 1.3rem; font-weight: 600; margin: 24px 0 16px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .choices { grid-template-columns: 1fr; } }
+  .choice { font: inherit; text-align: left; padding: 14px 16px; border: 1px solid var(--line);
+            border-radius: 8px; background: var(--card); color: var(--fg); cursor: pointer; }
+  .choice:hover:not(:disabled) { border-color: var(--accent); }
+  .choice:disabled { cursor: default; opacity: 0.75; }
+  .choice.natural { border-color: var(--good); opacity: 1; }
+  .reveal { margin-top: 20px; }
+  .verdict.yes { color: var(--good); } .verdict.no { color: var(--bad); }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); }
+  .next { font: inherit; margin-top: 16px; padding: 10px 20px; border: 0; border-radius: 8px;
+          background: var(--accent); color: var(--bg); cursor: pointer; }
+  details { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Do quality-estimation models notice unnatural English?</h1>
+  <p class="intro">Each item is a Spanish sentence with two English translations that mean the same
+    thing: one is what a fluent speaker would say, the other is accurate but shaped by Spanish. Judge
+    which is natural, then see how three scorers ranked the pair and how each does on that category.
+    The items are the hand-built test set from
+    <a href="https://github.com/bazholifield/tqe-register">TQE Register</a>.</p>
+
+  <label for="category">Category</label>
+  <select id="category"></select>
+
+  <p class="spanish" id="spanish">Loading…</p>
+  <div class="choices">
+    <button class="choice" id="a" disabled></button>
+    <button class="choice" id="b" disabled></button>
+  </div>
+  <div class="reveal" id="reveal"></div>
+  <button class="next" id="next">Next item</button>
+
+  <details>
+    <summary>Results on all 158 items</summary>
+    <table>
+      <tr><th></th><th>Prefer shorter</th><th>EN-DE baseline</th><th>CometKiwi</th></tr>
+      <tr><td>Naturalness, all 150 items</td><td>62%</td><td>63%</td><td><b>87%</b></td></tr>
+      <tr><td>Where length can't help (69)</td><td>18%</td><td>64%</td><td><b>86%</b></td></tr>
+      <tr><td>Register (23)</td><td>72%</td><td>57%</td><td><b>57%</b></td></tr>
+    </table>
+    <p class="note">CometKiwi catches most interference but is close to chance on register: English
+      that is too formal or too direct. Spanish sentences from <a href="https://tatoeba.org">Tatoeba</a>
+      (CC BY 2.0 FR). Method and full results:
+      <a href="https://github.com/bazholifield/tqe-register">the repo</a>.</p>
+  </details>
+</main>
+
+<script>
+const NAMES = {calque: "calque", literal: "literal translation", register: "register",
+  article: "article", word_order: "word order", preposition: "preposition",
+  tense_aspect: "tense and aspect", subject: "dropped subject",
+  false_friend: "false friend (control: the meaning changes)"};
+const SCORERS = [["cometkiwi", "CometKiwi"], ["ende", "EN-DE baseline"], ["shorter", "Prefer the shorter English"]];
+const ALL = "All categories";
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+let TRIPLES = [], byCat = {}, catAcc = {}, s = null;
+
+function shuffle(xs) {
+  for (let i = xs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [xs[i], xs[j]] = [xs[j], xs[i]]; }
+  return xs;
+}
+
+function fresh(category) {
+  const deck = shuffle(TRIPLES.map((t, i) => i).filter(i => category === ALL || NAMES[TRIPLES[i].category] === category));
+  return {deck, pos: 0, flip: Math.random() < 0.5, answered: false, seen: 0, you: 0, kiwi: 0};
+}
+
+const current = () => TRIPLES[s.deck[s.pos % s.deck.length]];
+
+function show() {
+  const t = current();
+  const [a, b] = s.flip ? [t.unnatural, t.natural] : [t.natural, t.unnatural];
+  $("spanish").textContent = t.es;
+  for (const [id, text] of [["a", a], ["b", b]]) {
+    const el = $(id); el.textContent = text; el.disabled = false; el.classList.remove("natural");
+  }
+  $("reveal").innerHTML = "";
+}
+
+function judged(score) {
+  return score === 1 ? "ranked the natural version higher"
+       : score === 0.5 ? "scored them the same" : "ranked the unnatural version higher";
+}
+
+function pick(choice) {
+  if (s.answered) return;
+  const t = current();
+  const right = (choice === 1) === s.flip;  // the natural version is B when flipped, else A
+  s.answered = true; s.seen += 1; s.you += right; s.kiwi += t.cometkiwi === 1;
+  $("a").disabled = $("b").disabled = true;
+  $(s.flip ? "b" : "a").classList.add("natural");
+  const kind = t.severity === "unnatural" ? "grammatical but unnatural" : "ungrammatical interference";
+  const name = NAMES[t.category];
+  const rows = SCORERS.map(([k, label]) =>
+    `<tr><td>${label}</td><td>${judged(t[k])}</td><td>${Math.round(catAcc[t.category][k] * 100)}%</td></tr>`).join("");
+  $("reveal").innerHTML =
+    (right ? `<p class="verdict yes"><b>Your judgment matches the annotation.</b></p>`
+           : `<p class="verdict no"><b>The annotation marks the other version as natural.</b></p>`) +
+    `<p><b>Category:</b> ${esc(name)}, ${kind}. <b>What makes it unnatural:</b> ${esc(t.reason)}.</p>` +
+    `<table><tr><th>Scorer</th><th>On this item</th><th>Correct on all ${byCat[t.category].length} ${esc(name)} items</th></tr>${rows}</table>` +
+    `<p class="note">Items judged so far: ${s.seen}. You agreed with the annotation on ${s.you}, CometKiwi on ${s.kiwi}.</p>`;
+}
+
+function next() {
+  s.pos += 1; s.flip = Math.random() < 0.5; s.answered = false;
+  show();
+}
+
+fetch("triples.json").then(r => r.json()).then(data => {
+  TRIPLES = data;
+  for (const t of TRIPLES) (byCat[t.category] ||= []).push(t);
+  for (const [c, ts] of Object.entries(byCat))
+    catAcc[c] = Object.fromEntries(SCORERS.map(([k]) => [k, ts.reduce((n, t) => n + t[k], 0) / ts.length]));
+  const select = $("category");
+  for (const name of [ALL, ...[...new Set(Object.values(NAMES))].sort()]) select.add(new Option(name, name));
+  select.onchange = () => { s = fresh(select.value); show(); };
+  $("a").onclick = () => pick(0);
+  $("b").onclick = () => pick(1);
+  $("next").onclick = next;
+  s = fresh(ALL); show();
+});
+</script>
+</body>
+</html>
