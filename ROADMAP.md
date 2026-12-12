@@ -2,7 +2,7 @@
 
 **Goal:** find out whether translation quality-estimation (QE) models notice when a translation is correct but unnatural (a calque, the wrong register, word-for-word phrasing), build the test that measures it, and try to teach a model the difference.
 
-**Now:** milestone 3's result is in the README: CometKiwi prefers the natural version 87% of the time (86% where length can't help) but is near chance on register (57%), and the EN-DE baseline is at chance on grammatical-but-unnatural items. Next: going public, then teaching a model register (milestones 4 to 5).
+**Now:** milestone 3's result is in the README: CometKiwi prefers the natural version 87% of the time (86% where length can't help) but is near chance on register (57%), and the EN-DE baseline is at chance on grammatical-but-unnatural items. Next: going public, then teaching a model register (milestones 4 to 5). Separately, for lang-feed: a commercially licensed Spanish-English QE model, whose COMET-22 labels are made by a Colab job, then a Colab training run (both set up in the Helm, milestone 4, Dec 12, 2026).
 
 ## 1. An honest EN-DE baseline · Done
 - XLM-RoBERTa regression model and Trainer loop with Pearson/Spearman/MAE; contrastive evaluation protocol
@@ -35,12 +35,13 @@
 
 **Done when:** 150+ accepted triples are scored, and a public repo's README answers the question with a per-category table and examples, next to the length baseline.
 
-## 4. ES-EN training data and transfer · Later
-- Machine translations of Tatoeba's Spanish sentences into English with NLLB-200 (distilled 600M) on Colab
-- Pseudo-labels from CometKiwi; spot-check 100 of them yourself (where do you and CometKiwi disagree?)
+## 4. ES-EN training data and transfer · In progress · labelling job and training run set up on Colab
+- Machine translations in both directions with opus-mt (CC BY 4.0), three per source so quality spreads from good to bad: beam search, sampling, and beam search on a damaged source *(`src/make_labels.py`, Dec 2026; replaces NLLB-200, whose licence is non-commercial)*. Sources: 15,000 human-translated sentences from Tatoeba, GlobalVoices and Europarl (the MT project's mix-v3), none from the register test set. On this PC's CPU that takes most of a day, so the Helm's Colab job "COMET labels for tqe_comet" (`notebooks/make_labels_colab.ipynb`) runs it on a GPU in about half an hour, checks the labels and saves them to Drive
+- Pseudo-labels from COMET-22 (Apache 2.0), which scores each translation against the human reference, instead of CometKiwi (non-commercial) *(smoke test, Dec 10: mean 0.921 for beam, 0.819 sampled, 0.798 damaged; Pearson 0.72 with chrF)*. Spot-check 100 of them yourself: where do you and COMET-22 disagree?
+- A commercially licensed model on them for lang-feed, both directions in one: `configs/tqe_comet.yaml` (XLM-R large). Every run also reports its register-test accuracy beside its test correlation
 - Transfer experiment: the EN-DE model zero-shot on Spanish to English vs fine-tuned on the pseudo-labels, on DA-style scores and on the register set
 
-**Done when:** a transfer table (zero-shot vs fine-tuned) and a short note on where the pseudo-labels disagree with a human.
+**Done when:** a transfer table (zero-shot vs fine-tuned), a short note on where the pseudo-labels disagree with a human, and a commercially licensed Spanish-English QE model with its test and register numbers.
 
 ## 5. Teach it register · Later
 - Contrastive fine-tuning: a margin-ranking loss on triples (cross-validated folds, never the test triples) mixed with the DA regression loss
@@ -58,6 +59,6 @@
 
 ## Decisions
 - **Direction:** Spanish to English, so the judge (you) assesses English naturalness.
-- **Licences:** code under MIT; models non-commercial (CC BY-NC 4.0), since the EN-DE training data and NLLB/CometKiwi carry non-commercial terms. Training data is never redistributed.
+- **Licences:** code under MIT; the EN-DE models are non-commercial (CC BY-NC 4.0), since the WMT DA data and CometKiwi carry non-commercial terms. The `tqe_comet` model uses only sources that allow commercial use (Tatoeba CC BY 2.0 FR, GlobalVoices CC BY 3.0, Europarl, opus-mt CC BY 4.0, COMET-22 Apache 2.0), so lang-feed can ship it with credit (Dec 2026). Training data is never redistributed.
 - **Public:** at the end of milestone 3, with at least **150 accepted triples** (decided Nov 2026); later milestones continue in the open.
 - **Where the final scoring runs:** Colab (the z-score EN-DE model and CometKiwi both run there), not on a local copy of the checkpoints.

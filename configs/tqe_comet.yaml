@@ -1,0 +1,20 @@
+# Commercial-licence QE for Spanish-English, both directions in one model. Labels: COMET-22 scores
+# (Apache 2.0) of opus-mt translations (CC BY 4.0) of good, middling and bad quality, from
+# src/make_labels.py. The register test set is left out of the data, and every run is scored on it.
+# XLM-RoBERTa large, about 45 minutes on a Colab T4.
+#   python src/train.py --config configs/tqe_comet.yaml      (or Training, then New run, in the Helm)
+lang_pair: es-en+en-es            # or es-en / en-es for one direction
+domain: comet
+data_tsv: data/processed/tqe-comet-v1.tsv   # the Helm points Colab runs at Drive, Helm/datasets/tqe-comet-v1.tsv
+label: comet                      # COMET-22's own scale (roughly 0 to 1), not divided by 100
+model_name: xlm-roberta-large     # what CometKiwi builds on; base is faster and weaker
+learning_rate: 1.0e-5             # large models can diverge at 2e-5
+batch_size: 16
+num_epochs: 4
+warmup_ratio: 0.1
+weight_decay: 0.01
+max_seq_length: 160               # source + translation; the sentences are 3 to 40 words
+output_dir: checkpoints/tqe_comet
+logging_dir: results/tqe_comet
+use_wandb: false
+seed: 42

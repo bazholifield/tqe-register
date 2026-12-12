@@ -100,6 +100,26 @@ source sentences, each translated by about 13 systems, so a row-level split put 
 training too; splitting by source fixed that. z-scores remove each annotator's harshness or leniency
 and are the better target, as in WMT's own QE tasks.
 
+## A commercially licensed model (Spanish and English, both directions)
+
+The models above can't ship in a product, because the WMT data and CometKiwi carry non-commercial
+terms. `src/make_labels.py` builds training data from sources that allow commercial use:
+
+1. 15,000 human-translated sentence pairs from Tatoeba, GlobalVoices and Europarl (by way of the
+   Spanish-English MT project's cleaned mix-v3), 9,000 translated Spanish to English and 6,000
+   English to Spanish. No sentence of the register test set is among them.
+2. Three opus-mt translations of each (CC BY 4.0), made to differ in quality: beam search, sampling,
+   and beam search on a source with words dropped and swapped. A translation that repeats another
+   for the same source is kept once.
+3. COMET-22 (Apache 2.0) scores each translation against the human reference. The QE model then
+   learns to predict that score from the source and the translation alone.
+4. The split is by source sentence (80/10/10), so no test source is seen in training.
+
+`configs/tqe_comet.yaml` trains XLM-R large on both directions at once. Like every run, it also
+reports the register-test accuracy, so it can be compared with the table above. Results to come.
+The labelling takes most of a day on a CPU, so `notebooks/make_labels_colab.ipynb` runs it on a Colab
+GPU, checks the labels and saves them to Drive.
+
 ## Running it
 
 ```bash
@@ -109,6 +129,12 @@ python src/evaluation.py --checkpoint <model> --lang_pair en-de --domain general
 python src/register_eval.py --scorer shorter                          # the baseline
 python src/register_eval.py --scorer tqe --checkpoint <model>         # or --scorer cometkiwi
 pytest
+
+# the commercial-licence model: labels (most of a day on a CPU; unbabel-comet needs its own venv, see
+# the script's docstring), then training on a GPU. notebooks/make_labels_colab.ipynb makes the labels
+# on a Colab GPU in about half an hour.
+.venv-labels/bin/python src/make_labels.py
+python src/train.py --config configs/tqe_comet.yaml
 ```
 
 `space/` is the browser demo, a static page (`python space/make_data.py <reports>` rebuilds its
@@ -120,5 +146,7 @@ same split. `notebooks/register_eval_colab.ipynb` runs the full comparison on a 
 ## Licences
 
 Code: MIT. Spanish sentences: [Tatoeba](https://tatoeba.org), CC BY 2.0 FR. The WMT DA data and
-CometKiwi carry non-commercial terms, so trained models are for research only, and no training data
-is redistributed here. Next steps are in [ROADMAP.md](ROADMAP.md).
+CometKiwi carry non-commercial terms, so the EN-DE models are for research only, and no training data
+is redistributed here. The `tqe_comet` model's sources all allow commercial use with credit:
+Tatoeba (CC BY 2.0 FR), GlobalVoices (CC BY 3.0), Europarl, Helsinki-NLP's opus-mt models (CC BY
+4.0) and COMET-22 (Apache 2.0). Next steps are in [ROADMAP.md](ROADMAP.md).

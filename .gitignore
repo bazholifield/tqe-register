@@ -11,6 +11,8 @@ build/
 
 # Virtual environments
 .venv/
+# unbabel-comet for the pseudo-labels needs transformers<5, so it has its own venv (src/make_labels.py)
+.venv-labels/
 venv/
 env/
 

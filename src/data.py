@@ -4,6 +4,8 @@ data.py — Dataset loading, preprocessing, and tokenization for TQE.
 Supports:
   --lang_pair en-de  --domain general   → WMT21 QE Task 1 DA scores
   --lang_pair en-es  --domain edtech    → Tatoeba proxy corpus (see TODOs)
+  --lang_pair es-en | en-es | es-en+en-es  --domain comet  → COMET-22 pseudo-labels from
+      src/make_labels.py (commercial-friendly licences; the TSV carries its own source-grouped split)
 
 Each example is tokenized as: [CLS] src [SEP] mt [SEP]
 Labels are DA scores normalized to [0, 1] (divide by 100).
@@ -122,6 +124,22 @@ def _load_enes_edtech() -> pd.DataFrame:
         ) from exc
 
 
+def _load_comet(data_tsv: Optional[str], lang_pair: str) -> pd.DataFrame:
+    """The TSV src/make_labels.py writes: opus-mt translations of three qualities, scored by COMET-22
+    against a human reference. lang_pair picks a direction, or "es-en+en-es" for both in one model.
+    Quoting is off because sentences contain quote marks (make_labels writes it that way)."""
+    if not data_tsv or not Path(data_tsv).exists():
+        raise FileNotFoundError(f"COMET labels not found at {data_tsv!r}: run src/make_labels.py, or point "
+                                "data_tsv at the Drive copy (Helm/datasets/tqe-comet-v1.tsv)")
+    df = pd.read_csv(data_tsv, sep="\t", quoting=3, escapechar="\\", keep_default_na=False,
+                     dtype={"src": str, "mt": str})
+    wanted = lang_pair.split("+")
+    df = df[df["lp"].isin(wanted)].reset_index(drop=True)
+    df["score"] = df["comet"].astype(float)
+    logger.info("COMET labels: %d rows (%s), mean %.3f", len(df), ", ".join(wanted), df["score"].mean())
+    return df[["src", "mt", "score", "split", "lp", "system"]]
+
+
 def _validate_tsv_columns(df: pd.DataFrame) -> None:
     required = {"src", "mt", "score"}
     missing = required - set(df.columns)
@@ -144,7 +162,7 @@ def _normalize_scores(scores: pd.Series, label: str = "raw") -> pd.Series:
     in the same training run, verify that normalization is consistent. A mismatch
     here will silently hurt Pearson/Spearman without obvious error signals.
     """
-    if label == "z":  # already centred and scaled; dividing by 100 would squash it
+    if label in ("z", "comet"):  # already on their own scale (COMET-22 is roughly 0 to 1, a few above 1)
         return scores
     if scores.max() > 1.0:
         return scores / 100.0
@@ -235,6 +253,7 @@ def load_data(
     seed: int = 42,
     label: str = "raw",
     split_by: str = "row",
+    data_tsv: Optional[str] = None,
 ) -> DatasetDict:
     """
     Main entry point. Returns a DatasetDict with train/validation/test splits.
@@ -245,18 +264,24 @@ def load_data(
     label:    "raw" (DA 0–100 → [0, 1]) or "z" (z-scores, EN-DE only)
     split_by: "row" (the original split) or "source" (no source sentence in two splits)
     """
-    if lang_pair == "en-de" and domain == "general":
+    if domain == "comet":
+        df = _load_comet(data_tsv, lang_pair)
+    elif lang_pair == "en-de" and domain == "general":
         df = _load_ende_general(local_tsv=local_tsv, label=label)
     elif lang_pair == "en-es" and domain == "edtech":
         df = _load_enes_edtech()
     else:
         raise ValueError(
             f"Unsupported combination: lang_pair={lang_pair}, domain={domain}. "
-            "Supported: (en-de, general) | (en-es, edtech)"
+            "Supported: (en-de, general) | (en-es, edtech) | (es-en, en-es or es-en+en-es, comet)"
         )
 
     tokenizer = AutoTokenizer.from_pretrained(tokenizer_name)
-    splits = _split_dataframe(df, seed=seed, split_by=split_by)
+    if "split" in df.columns:  # the COMET TSV comes split by source already (make_labels.split_of)
+        splits = {name: df[df["split"] == name].sample(frac=1, random_state=seed).reset_index(drop=True)
+                  for name in ("train", "validation", "test")}
+    else:
+        splits = _split_dataframe(df, seed=seed, split_by=split_by)
 
     dataset_dict = DatasetDict({
         split_name: preprocess(split_df, tokenizer, max_length, lang_pair, domain, label)

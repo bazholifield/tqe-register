@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 import numpy as np
+import pandas as pd
 import yaml
 from scipy.stats import pearsonr, spearmanr
 from transformers import (
@@ -104,6 +105,7 @@ def train(cfg: dict) -> None:
         seed=cfg.get("seed", 42),
         label=cfg.get("label", "raw"),
         split_by=cfg.get("split_by", "row"),
+        data_tsv=cfg.get("data_tsv"),
     )
 
     # Model — support warm-starting from a previous checkpoint (e.g. EN-DE → EN-ES transfer).
@@ -161,7 +163,8 @@ def train(cfg: dict) -> None:
     trainer.save_model(best_dir)
     tokenizer.save_pretrained(best_dir)
     meta = {k: cfg.get(k, d) for k, d in (("lang_pair", None), ("domain", None), ("label", "raw"),
-                                           ("split_by", "row"), ("seed", 42), ("max_seq_length", 256))}
+                                           ("split_by", "row"), ("seed", 42), ("max_seq_length", 256),
+                                           ("data_tsv", None))}
     Path(best_dir, META_FILE).write_text(json.dumps(meta, indent=2))
     logger.info("Best model saved to %s", best_dir)
     _check_reload(trainer, best_dir, dataset["test"], cfg.get("max_seq_length", 256))
@@ -170,12 +173,40 @@ def train(cfg: dict) -> None:
     trainer.remove_callback(EarlyStoppingCallback)
     test_results = trainer.evaluate(eval_dataset=dataset["test"], metric_key_prefix="test")
     logger.info("Test set results: %s", test_results)
+    register = _register_check(trainer, tokenizer, cfg.get("max_seq_length", 256))
+    if register:
+        trainer.log(register)  # the Helm records these beside the test metrics
+        test_results.update(register)
 
     results_path = Path(cfg.get("logging_dir", output_dir)) / "test_results.yaml"
     results_path.parent.mkdir(parents=True, exist_ok=True)
     with open(results_path, "w") as f:
         yaml.dump(test_results, f)
     logger.info("Test results written to %s", results_path)
+
+
+def _register_check(trainer: Trainer, tokenizer, max_length: int) -> dict:
+    """The project's question, asked of every run: on the accepted register-test triples, how often
+    does the model score the natural English above the unnatural one? (register_eval.py gives the
+    full tables; this is the headline, so runs can be compared in the Helm.)"""
+    from evaluation import _batch_predict
+    from register_eval import CONTROL, TRIPLES, score_triples
+
+    if not Path(TRIPLES).exists():
+        return {}
+    df = pd.read_csv(TRIPLES, sep="\t", keep_default_na=False)
+    df = df[df["status"] == "accepted"]
+    model, device = trainer.model, trainer.args.device
+    scored = score_triples(df, lambda s, m: _batch_predict(model, tokenizer, s, m, max_length, 32, device))
+    natural = scored[scored["category"] != CONTROL]
+    not_longer = natural[natural["unnatural_en"].str.len() <= natural["natural_en"].str.len()]
+    # test_ prefix: the Helm's run view shows test_ metrics as result tiles
+    out = {"test_register_naturalness_accuracy": float(natural["passed"].mean()),
+           "test_register_not_longer_accuracy": float(not_longer["passed"].mean()),
+           "test_register_category_accuracy": float(scored[scored["category"] == "register"]["passed"].mean()),
+           "test_register_false_friend_control": float(scored[scored["category"] == CONTROL]["passed"].mean())}
+    logger.info("Register test (%d accepted triples): %s", len(scored), out)
+    return out
 
 
 def _check_reload(trainer: Trainer, best_dir: str, test_set, max_length: int) -> None:
