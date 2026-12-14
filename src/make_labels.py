@@ -72,10 +72,14 @@ def pick_sources(mix: Path, seed: int) -> list[dict]:
                 if taken == n:
                     break
                 words = len(es[i].split())
-                if not 3 <= words <= 40 or norm(es[i]) in held or norm(en[i]) in held or norm(es[i]) in used:
-                    continue
-                used.add(norm(es[i]))
                 src, ref = (es[i], en[i]) if lp == "es-en" else (en[i], es[i])
+                if not 3 <= words <= 40 or norm(es[i]) in held or norm(en[i]) in held:
+                    continue
+                # Tatoeba often gives one English sentence several Spanish translations, so checking the
+                # Spanish alone would let an English source in twice.
+                if norm(es[i]) in used or norm(src) in used:
+                    continue
+                used.update((norm(es[i]), norm(src)))
                 rows.append({"lp": lp, "source_set": name, "src": src, "ref": ref})
                 taken += 1
     return rows

@@ -116,9 +116,36 @@ terms. `src/make_labels.py` builds training data from sources that allow commerc
 4. The split is by source sentence (80/10/10), so no test source is seen in training.
 
 `configs/tqe_comet.yaml` trains XLM-R large on both directions at once. Like every run, it also
-reports the register-test accuracy, so it can be compared with the table above. Results to come.
+reports the register-test accuracy, so it can be compared with the table above.
 The labelling takes most of a day on a CPU, so `notebooks/make_labels_colab.ipynb` runs it on a Colab
 GPU, checks the labels and saves them to Drive.
+
+**Results** (trained on Colab, Dec 14, 2026; 4 epochs, the last one best):
+
+| On 4,039 test translations, sources never seen in training | Pearson | Spearman | Mean absolute error |
+|---|---|---|---|
+| `tqe_comet` | **0.872** | 0.845 | 0.059 |
+| A model that sees only lengths and casing | 0.464 | | |
+
+On the register test it prefers the natural version for 74% of the 150 items (95% interval 66 to 80) and 77% of the 69
+where length can't help. That's above the EN-DE model (63% and 64%) and below CometKiwi (87% and 86%).
+It catches 83% of interference errors and 62% of grammatical but unnatural English. On register
+alone it gets 57%, the same as CometKiwi: it prefers the literal "Give me a glass of milk" to "Could
+I have a glass of milk?".
+
+**Use it to rank translations of a sentence, not to approve one.** Probes on up to 120 good test
+translations each, edited by a script to be wrong:
+
+| Change to a good translation | Scored below the original | Still scores above 0.9 |
+|---|---|---|
+| Wrong number | 99% | 84% |
+| Wrong person (she for he, sister for brother) | 100% | 83% |
+| Negation added | 100% | 43% |
+| Not translated at all (the source, copied) | 19% | **100%** |
+
+Given two translations, it nearly always picks the right one. But the score of a wrong one barely drops, and
+an untranslated sentence scores as high as a good translation, because the training data has almost
+no examples of either. Scores also run about 0.05 above COMET's.
 
 ## Running it
 

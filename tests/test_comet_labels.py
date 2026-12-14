@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from data import _load_comet  # noqa: E402
-from make_labels import damage, flat, norm, register_sentences, split_of  # noqa: E402
+import make_labels  # noqa: E402
+from make_labels import damage, flat, norm, pick_sources, register_sentences, split_of  # noqa: E402
 
 COLUMNS = ["id", "lp", "source_set", "system", "src", "mt", "ref", "comet", "chrf", "split"]
 DATA = ROOT / "data/processed/tqe-comet-v1.tsv"
@@ -65,6 +66,18 @@ def test_damage_drops_and_swaps_words_but_never_empties():
     assert sum(d != s for d in damaged) > 40
     assert all(set(d.split()) <= set(s.split()) for d in damaged)
     assert damage("Hola", rng) == "Hola"
+
+
+def test_a_source_with_two_translations_is_picked_once(tmp_path, monkeypatch):
+    pools = tmp_path / "pools"
+    pools.mkdir()
+    es = ["Dejó el libro en la mesa.", "Dejó el libro sobre la mesa.", "Mi gato ve la televisión."]
+    en = ["He left the book on the table.", "He left the book on the table.", "My cat watches TV."]
+    (pools / "tatoeba.es").write_text("\n".join(es), encoding="utf-8")
+    (pools / "tatoeba.en").write_text("\n".join(en), encoding="utf-8")
+    monkeypatch.setattr(make_labels, "PLAN", {"en-es": {"tatoeba": 3}})
+    picked = [r["src"] for r in pick_sources(tmp_path, seed=0)]
+    assert sorted(picked) == ["He left the book on the table.", "My cat watches TV."]
 
 
 needs_data = pytest.mark.skipif(not DATA.exists(), reason="run src/make_labels.py first")
