@@ -127,6 +127,8 @@ def _load_enes_edtech() -> pd.DataFrame:
 def _load_comet(data_tsv: Optional[str], lang_pair: str) -> pd.DataFrame:
     """The TSV src/make_labels.py writes: opus-mt translations of three qualities, scored by COMET-22
     against a human reference. lang_pair picks a direction, or "es-en+en-es" for both in one model.
+    Round 2 (src/add_meaning_errors.py) has a score column of its own, because its added errors are
+    scored by rule and have no COMET score.
     Quoting is off because sentences contain quote marks (make_labels writes it that way)."""
     if not data_tsv or not Path(data_tsv).exists():
         raise FileNotFoundError(f"COMET labels not found at {data_tsv!r}: run src/make_labels.py, or point "
@@ -135,7 +137,7 @@ def _load_comet(data_tsv: Optional[str], lang_pair: str) -> pd.DataFrame:
                      dtype={"src": str, "mt": str})
     wanted = lang_pair.split("+")
     df = df[df["lp"].isin(wanted)].reset_index(drop=True)
-    df["score"] = df["comet"].astype(float)
+    df["score"] = df["score" if "score" in df else "comet"].astype(float)
     logger.info("COMET labels: %d rows (%s), mean %.3f", len(df), ", ".join(wanted), df["score"].mean())
     return df[["src", "mt", "score", "split", "lp", "system"]]
 

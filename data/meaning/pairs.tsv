@@ -1,0 +1,81 @@
+id	lp	kind	trained	src	right	wrong	status
+P001	es-en	number	yes	Mi hermana tiene catorce años.	My sister is fourteen.	My sister is forty.	proposed
+P002	es-en	number	yes	El tren sale a las siete y media.	The train leaves at half past seven.	The train leaves at half past eight.	proposed
+P003	es-en	number	yes	Compramos una docena de huevos.	We bought a dozen eggs.	We bought two eggs.	proposed
+P004	es-en	number	yes	La guerra terminó en 1945.	The war ended in 1945.	The war ended in 1954.	proposed
+P005	en-es	number	yes	There are thirteen students in my class.	Hay trece estudiantes en mi clase.	Hay treinta estudiantes en mi clase.	proposed
+P006	en-es	number	yes	The ticket costs 25 euros.	El billete cuesta 25 euros.	El billete cuesta 52 euros.	proposed
+P007	en-es	number	yes	She finished in second place.	Terminó en segundo lugar.	Terminó en tercer lugar.	proposed
+P008	en-es	number	yes	We waited for a quarter of an hour.	Esperamos un cuarto de hora.	Esperamos media hora.	proposed
+P009	es-en	negation	yes	Nadie llamó anoche.	Nobody called last night.	Somebody called last night.	proposed
+P010	es-en	negation	yes	Nunca he estado en Japón.	I have never been to Japan.	I have been to Japan.	proposed
+P011	es-en	negation	yes	Salió sin decir adiós.	He left without saying goodbye.	He left after saying goodbye.	proposed
+P012	es-en	negation	yes	La tienda no abre los domingos.	The shop doesn't open on Sundays.	The shop opens on Sundays.	proposed
+P013	en-es	negation	yes	My phone isn't working.	Mi teléfono no funciona.	Mi teléfono funciona.	proposed
+P014	en-es	negation	yes	I have nothing to hide.	No tengo nada que ocultar.	Tengo algo que ocultar.	proposed
+P015	en-es	negation	yes	They never eat meat.	Nunca comen carne.	Siempre comen carne.	proposed
+P016	en-es	negation	yes	You must not touch this button.	No debes tocar este botón.	Debes tocar este botón.	proposed
+P017	es-en	person	yes	Mis abuelos vendieron su casa.	My grandparents sold their house.	My parents sold their house.	proposed
+P018	es-en	person	yes	¿Me puedes prestar tu bolígrafo?	Can you lend me your pen?	Can I lend you my pen?	proposed
+P019	es-en	person	yes	Trabajé en un hospital durante tres años.	I worked in a hospital for three years.	She worked in a hospital for three years.	proposed
+P020	es-en	person	yes	Ella es la jefa de mi hermano.	She is my brother's boss.	He is my brother's boss.	proposed
+P021	en-es	person	yes	I left the keys on the table.	Dejé las llaves en la mesa.	Dejaste las llaves en la mesa.	proposed
+P022	en-es	person	yes	Our neighbours have a new car.	Nuestros vecinos tienen un coche nuevo.	Sus vecinos tienen un coche nuevo.	proposed
+P023	en-es	person	yes	He taught me to swim.	Él me enseñó a nadar.	Ella me enseñó a nadar.	proposed
+P024	en-es	person	yes	You and I should talk.	Tú y yo deberíamos hablar.	Él y yo deberíamos hablar.	proposed
+P025	es-en	copy	yes	Hace mucho frío en esta habitación.	It's very cold in this room.	Hace mucho frío en esta habitación.	proposed
+P026	es-en	copy	yes	El médico me recetó unas pastillas.	The doctor prescribed me some pills.	El médico me recetó unas pastillas.	proposed
+P027	es-en	copy	yes	¿A qué hora cierra la biblioteca?	What time does the library close?	¿A qué hora cierra la biblioteca?	proposed
+P028	es-en	copy	yes	Siempre desayuno antes de ducharme.	I always have breakfast before I shower.	Siempre desayuno antes de ducharme.	proposed
+P029	en-es	copy	yes	My grandmother makes the best soup.	Mi abuela hace la mejor sopa.	My grandmother makes the best soup.	proposed
+P030	en-es	copy	yes	We are running out of time.	Se nos acaba el tiempo.	We are running out of time.	proposed
+P031	en-es	copy	yes	Could you open the window, please?	¿Podrías abrir la ventana, por favor?	Could you open the window, please?	proposed
+P032	en-es	copy	yes	The children are playing in the garden.	Los niños están jugando en el jardín.	The children are playing in the garden.	proposed
+P033	es-en	tense	no	El concierto será en la plaza.	The concert will be in the square.	The concert was in the square.	proposed
+P034	es-en	tense	no	Vivíamos cerca del mar.	We used to live near the sea.	We live near the sea.	proposed
+P035	es-en	tense	no	Ya he terminado los deberes.	I have already finished my homework.	I am going to finish my homework.	proposed
+P036	es-en	tense	no	Van a construir un puente aquí.	They are going to build a bridge here.	They have built a bridge here.	proposed
+P037	en-es	tense	no	The shop closed at nine.	La tienda cerró a las nueve.	La tienda cerrará a las nueve.	proposed
+P038	en-es	tense	no	I will call you when I arrive.	Te llamaré cuando llegue.	Te llamé cuando llegué.	proposed
+P039	en-es	tense	no	He used to smoke.	Antes fumaba.	Ahora fuma.	proposed
+P040	en-es	tense	no	They are learning to drive.	Están aprendiendo a conducir.	Aprendieron a conducir.	proposed
+P041	es-en	opposite	no	El café está demasiado caliente.	The coffee is too hot.	The coffee is too cold.	proposed
+P042	es-en	opposite	no	Cierra la puerta antes de salir.	Close the door before you leave.	Open the door before you leave.	proposed
+P043	es-en	opposite	no	Es más barato viajar en autobús.	It's cheaper to travel by bus.	It's more expensive to travel by bus.	proposed
+P044	es-en	opposite	no	Perdieron el partido en el último minuto.	They lost the match in the last minute.	They won the match in the last minute.	proposed
+P045	en-es	opposite	no	My room is upstairs.	Mi habitación está arriba.	Mi habitación está abajo.	proposed
+P046	en-es	opposite	no	The exam was easier than I expected.	El examen fue más fácil de lo que esperaba.	El examen fue más difícil de lo que esperaba.	proposed
+P047	en-es	opposite	no	She arrived early.	Llegó temprano.	Llegó tarde.	proposed
+P048	en-es	opposite	no	He sold his motorbike.	Vendió su moto.	Compró su moto.	proposed
+P049	es-en	roles	no	El perro persiguió al gato.	The dog chased the cat.	The cat chased the dog.	proposed
+P050	es-en	roles	no	Marta le prestó dinero a Luis.	Marta lent Luis money.	Luis lent Marta money.	proposed
+P051	es-en	roles	no	Mi padre es más alto que mi tío.	My father is taller than my uncle.	My uncle is taller than my father.	proposed
+P052	es-en	roles	no	A Pedro lo vio Ana en el mercado.	Ana saw Pedro at the market.	Pedro saw Ana at the market.	proposed
+P053	en-es	roles	no	The teacher asked the student a question.	El profesor le hizo una pregunta al alumno.	El alumno le hizo una pregunta al profesor.	proposed
+P054	en-es	roles	no	Sofia is waiting for her mother.	Sofía está esperando a su madre.	Su madre está esperando a Sofía.	proposed
+P055	en-es	roles	no	The company was bought by its rivals.	La empresa fue comprada por sus rivales.	La empresa compró a sus rivales.	proposed
+P056	en-es	roles	no	I was helped by a stranger.	Me ayudó un desconocido.	Ayudé a un desconocido.	proposed
+P057	es-en	missing	no	Compré pan, leche y huevos.	I bought bread, milk and eggs.	I bought bread.	proposed
+P058	es-en	missing	no	Si llueve, nos quedaremos en casa.	If it rains, we'll stay at home.	We'll stay at home.	proposed
+P059	es-en	missing	no	El hombre que robó el coche está en la cárcel.	The man who stole the car is in prison.	The man is in prison.	proposed
+P060	es-en	missing	no	Casi me caigo por las escaleras.	I almost fell down the stairs.	I fell down the stairs.	proposed
+P061	en-es	missing	no	She speaks French, but she can't write it.	Habla francés, pero no sabe escribirlo.	Habla francés.	proposed
+P062	en-es	missing	no	I only drink coffee at weekends.	Solo bebo café los fines de semana.	Bebo café.	proposed
+P063	en-es	missing	no	Most of the shops are closed.	La mayoría de las tiendas están cerradas.	Las tiendas están cerradas.	proposed
+P064	en-es	missing	no	He pretended to be asleep.	Fingió estar dormido.	Estaba dormido.	proposed
+P065	es-en	half	no	Cuando era niño, pasaba los veranos en el campo.	When I was a child, I spent the summers in the countryside.	When I was a child, pasaba los veranos en el campo.	proposed
+P066	es-en	half	no	Olvidé el paraguas en el autobús.	I left my umbrella on the bus.	I left my umbrella en el autobús.	proposed
+P067	es-en	half	no	No quiero ir al dentista esta semana.	I don't want to go to the dentist this week.	I don't want ir al dentista this week.	proposed
+P068	es-en	half	no	Mi vecina toca el piano todas las noches.	My neighbour plays the piano every night.	Mi vecina plays the piano every night.	proposed
+P069	en-es	half	no	If you need help, just ask.	Si necesitas ayuda, solo pídela.	Si necesitas ayuda, just ask.	proposed
+P070	en-es	half	no	The keys are in the top drawer.	Las llaves están en el cajón de arriba.	Las llaves están en el top drawer.	proposed
+P071	en-es	half	no	She has been working here since March.	Trabaja aquí desde marzo.	Ella has been working aquí desde marzo.	proposed
+P072	en-es	half	no	It was raining, so we took a taxi.	Estaba lloviendo, así que cogimos un taxi.	It was raining, así que cogimos un taxi.	proposed
+P073	es-en	word	no	La reunión es el jueves.	The meeting is on Thursday.	The meeting is on Tuesday.	proposed
+P074	es-en	word	no	Quiero un vaso de agua.	I want a glass of water.	I want a glass of wine.	proposed
+P075	es-en	word	no	Mi hermano estudia derecho.	My brother studies law.	My brother studies medicine.	proposed
+P076	es-en	word	no	Hay una farmacia al lado del banco.	There is a pharmacy next to the bank.	There is a bakery next to the bank.	proposed
+P077	en-es	word	no	Put the plates on the table.	Pon los platos en la mesa.	Pon los vasos en la mesa.	proposed
+P078	en-es	word	no	My birthday is in July.	Mi cumpleaños es en julio.	Mi cumpleaños es en junio.	proposed
+P079	en-es	word	no	He broke his arm playing football.	Se rompió el brazo jugando al fútbol.	Se rompió la pierna jugando al fútbol.	proposed
+P080	en-es	word	no	The soup needs more salt.	La sopa necesita más sal.	La sopa necesita más azúcar.	proposed

@@ -173,10 +173,11 @@ def train(cfg: dict) -> None:
     trainer.remove_callback(EarlyStoppingCallback)
     test_results = trainer.evaluate(eval_dataset=dataset["test"], metric_key_prefix="test")
     logger.info("Test set results: %s", test_results)
-    register = _register_check(trainer, tokenizer, cfg.get("max_seq_length", 256))
-    if register:
-        trainer.log(register)  # the Helm records these beside the test metrics
-        test_results.update(register)
+    for extra in (_register_check(trainer, tokenizer, cfg.get("max_seq_length", 256)),
+                  _meaning_check(trainer, tokenizer, cfg, best_dir)):
+        if extra:
+            trainer.log(extra)  # the Helm records these beside the test metrics
+            test_results.update(extra)
 
     results_path = Path(cfg.get("logging_dir", output_dir)) / "test_results.yaml"
     results_path.parent.mkdir(parents=True, exist_ok=True)
@@ -207,6 +208,25 @@ def _register_check(trainer: Trainer, tokenizer, max_length: int) -> dict:
            "test_register_false_friend_control": float(scored[scored["category"] == CONTROL]["passed"].mean())}
     logger.info("Register test (%d accepted triples): %s", len(scored), out)
     return out
+
+
+def _meaning_check(trainer: Trainer, tokenizer, cfg: dict, best_dir: str) -> dict:
+    """Does the model turn down translations that mean something else? (meaning_eval.py explains the
+    numbers.) Only for data with meaning errors in it. The pass mark is saved with the model, because
+    an app that uses the model needs it."""
+    from evaluation import _batch_predict
+    from meaning_eval import meaning_check, read_tsv
+
+    if cfg["domain"] != "comet" or "score" not in read_tsv(cfg["data_tsv"], nrows=1):
+        return {}
+    model, device, length = trainer.model, trainer.args.device, cfg.get("max_seq_length", 256)
+    out, pairs = meaning_check(lambda s, m: _batch_predict(model, tokenizer, s, m, length, 32, device),
+                               cfg["data_tsv"], cfg["lang_pair"])
+    meta_path = Path(best_dir, META_FILE)
+    meta_path.write_text(json.dumps({**json.loads(meta_path.read_text()), "pass_mark": round(out["pass_mark"], 4)}, indent=2))
+    pairs.to_csv(Path(cfg["output_dir"], "meaning_pairs.tsv"), sep="\t", index=False)
+    logger.info("Meaning check: %s", out)
+    return {f"test_{k}": v for k, v in out.items()}
 
 
 def _check_reload(trainer: Trainer, best_dir: str, test_set, max_length: int) -> None:

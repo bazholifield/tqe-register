@@ -147,6 +147,52 @@ Given two translations, it nearly always picks the right one. But the score of a
 an untranslated sentence scores as high as a good translation, because the training data has almost
 no examples of either. Scores also run about 0.05 above COMET's.
 
+### Round 2: learning to turn a translation down
+
+`src/add_meaning_errors.py` adds the missing examples, 13,262 of them, to the same data:
+
+| Added | Rows | Score |
+|---|---|---|
+| The source, not translated | 2,000 | 0.1 |
+| A translation of an unrelated sentence | 1,500 | 0.1 |
+| A translation of a similar sentence | 378 | half the original's |
+| One number changed | 1,500 | half the original's |
+| A "not" added or removed | 2,293 | half the original's |
+| Another person (I and we, he and she, brother and sister) | 1,264 | half the original's |
+| The same changes made in **both** languages, so the pair is still right | 4,327 | the original's |
+
+The last row is what makes the others useful. An edit goes into the source or the translation at
+random, and the edited sentences also appear in pairs that are right, so the model can't learn what
+an edited sentence looks like: it has to compare the two languages. As a check, a word-counting
+classifier that sees only one of the two sentences does little better than guessing (AUC 0.49 to 0.57 for
+numbers, negation and person, where 0.5 is a coin toss), and a test keeps it that way.
+
+The scores are set by rule, because COMET-22 misses these errors too: it gave "He wants to spend
+time with his daughter" 0.93 for *Ella quiere pasar tiempo con su hija*.
+
+Correlation can't show whether this works, so every run on this data also gets a meaning check
+(`src/meaning_eval.py`). It sets a pass mark that lets through 95% of good translations, then counts how many
+wrong ones stay below it. The hardest part of it is 80 hand-written pairs (`data/meaning/pairs.tsv`),
+where 48 have kinds of error the model was never trained on directly. The round 1 model, as the one to beat:
+
+| Hand-written wrong translations | Stopped by round 1 |
+|---|---|
+| Wrong number | 0 of 8 |
+| Negation | 7 of 8 |
+| Wrong person | 0 of 8 |
+| Not translated | 0 of 8 |
+| *Not in the training data:* wrong tense | 2 of 8 |
+| the opposite ("more expensive" for *más barato*) | 2 of 8 |
+| who did what to whom | 2 of 8 |
+| something left out | 5 of 8 |
+| half translated | 0 of 8 |
+| one wrong word ("Tuesday" for *jueves*) | 0 of 8 |
+| **All** | **18 of 80** |
+
+The round 2 run (`configs/tqe_comet_v2.yaml`) hasn't been trained yet. One thing it will probably get
+wrong: a name or a title that is the same in both languages now looks untranslated, so don't score
+text that had nothing to translate.
+
 ## Running it
 
 ```bash
@@ -162,6 +208,9 @@ pytest
 # on a Colab GPU in about half an hour.
 .venv-labels/bin/python src/make_labels.py
 python src/train.py --config configs/tqe_comet.yaml
+python src/add_meaning_errors.py                                      # round 2's data, seconds on a CPU
+python src/train.py --config configs/tqe_comet_v2.yaml
+python src/meaning_eval.py --checkpoint <model>                       # does it turn down wrong translations?
 ```
 
 `space/` is the browser demo, a static page (`python space/make_data.py <reports>` rebuilds its

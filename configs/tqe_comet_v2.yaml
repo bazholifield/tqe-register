@@ -1,0 +1,20 @@
+# Round 2 of the commercial Spanish-English QE model: the round 1 data (tqe_comet.yaml) plus about 13,000
+# examples from src/add_meaning_errors.py, so the model learns to turn down untranslated text, wrong
+# numbers, wrong people and lost or added negations. Everything else is as in round 1, so the two runs
+# can be compared. About 70 minutes on a Colab T4.
+#   python src/train.py --config configs/tqe_comet_v2.yaml      (or Training, then New run, in the Helm)
+lang_pair: es-en+en-es            # or es-en / en-es for one direction
+domain: comet
+data_tsv: data/processed/tqe-comet-v2.tsv   # the Helm points Colab runs at Drive, Helm/datasets/tqe-comet-v2.tsv
+label: comet                      # COMET-22's scale (roughly 0 to 1); the added errors are placed on it by rule
+model_name: xlm-roberta-large     # what CometKiwi builds on; base is faster and weaker
+learning_rate: 1.0e-5             # large models can diverge at 2e-5
+batch_size: 16
+num_epochs: 4
+warmup_ratio: 0.1
+weight_decay: 0.01
+max_seq_length: 160               # source + translation; the sentences are 3 to 40 words
+output_dir: checkpoints/tqe_comet_v2
+logging_dir: results/tqe_comet_v2
+use_wandb: false
+seed: 42
