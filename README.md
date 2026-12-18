@@ -189,9 +189,35 @@ where 48 have kinds of error the model was never trained on directly. The round 
 | one wrong word ("Tuesday" for *jueves*) | 0 of 8 |
 | **All** | **18 of 80** |
 
-The round 2 run (`configs/tqe_comet_v2.yaml`) hasn't been trained yet. One thing it will probably get
-wrong: a name or a title that is the same in both languages now looks untranslated, so don't score
-text that had nothing to translate.
+### Round 2's result, and rules in front of round 1 instead
+
+Round 2 (trained Dec 16, 2026) learned its lesson but not more: it stops 27 of the 32 hand-written errors
+of the four kinds it trained on and 14 of the 48 others, but its correlation with COMET on ordinary test
+rows fell from 0.872 to 0.824 and the register test from 74% to 68%. On the new kinds it does score the
+wrong version below the right one in most pairs, by 0.03 to 0.09, which is too little to cross a pass
+mark that has to let 95% of good translations through. Half-translated sentences ("I left my umbrella en
+el autobús") score as high as correct ones.
+
+So the model to use is round 1, with four rules in front of it (`src/guards.py`, no training): the
+translation is mostly the source's own words; it copies two or more words in a row from the source
+(names don't count); its numbers differ, in digits or words ("catorce" and "forty"); or one side says
+no and the other doesn't.
+
+| Hand-written wrong translations stopped | Round 1 | Round 2 | **Round 1 with the rules** |
+|---|---|---|---|
+| The four kinds round 2 trained on (32) | 7 | **27** | 22 |
+| Six kinds no model trained on (48) | 11 | 14 | **19** |
+| **All 80** | 18 | **41** | **41** |
+| Right translations passed (80) | 79 | 79 | **80** |
+| Correlation with COMET, register test | 0.872, 74% | 0.824, 68% | **0.872, 74%** (the same model) |
+
+The rules catch every copied source and all eight half-translations, every generated number and
+negation error in the test split, and turn down 2.6% of the test split's good translations (COMET 0.88
+or more). Round 2 still has the edge on a wrong person ("she" for *él*), which no rule covers. Use the
+two as separate answers: the rules say whether a translation is broken and why, and round 1's score
+ranks the rest (a rule's 0 mixed into the score would pull its correlation down, from 0.93 to 0.74 on
+a 100-row sample). The model numbers above come from `python src/guards.py --checkpoint <round 1>
+--limit 100`, so the pass mark is set on 100 validation rows (0.889).
 
 ## Running it
 
@@ -211,6 +237,8 @@ python src/train.py --config configs/tqe_comet.yaml
 python src/add_meaning_errors.py                                      # round 2's data, seconds on a CPU
 python src/train.py --config configs/tqe_comet_v2.yaml
 python src/meaning_eval.py --checkpoint <model>                       # does it turn down wrong translations?
+python src/guards.py                                                  # how often each rule fires
+python src/guards.py --checkpoint <model> --limit 100                 # the model with the rules in front
 ```
 
 `space/` is the browser demo, a static page (`python space/make_data.py <reports>` rebuilds its
